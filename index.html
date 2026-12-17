@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N3 漢字マスター — Kanji & Kotoba (English / မြန်မာ)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            ink: '#1E293B',
+            indigoJp: '#2E3A59',
+            vermilion: '#C84B31',
+            matcha: '#2D6A4F',
+            gold: '#B45309',
+            stoneBorder: '#E7E2DA'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'Noto Sans Myanmar', 'sans-serif'],
+            jp: ['Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'sans-serif'],
+            mm: ['Noto Sans Myanmar', 'Padauk', 'Myanmar Text', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Inter', 'Noto Sans JP', 'Noto Sans Myanmar', sans-serif;
+    }
+    .mm-text {
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Myanmar Text', 'Inter', sans-serif;
+      line-height: 1.75;
+    }
+    .jp-text {
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    }
+    .perspective {
+      perspective: 1200px;
+    }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      position: absolute;
+      inset: 0;
+    }
+    .furigana-hidden rt {
+      visibility: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    .kanji-tile:hover {
+      border-color: #C84B31;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-indigoJp text-white text-sm font-medium shadow-lg transition-all"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-stoneBorder">
+      <h3 id="modal-title" class="text-lg font-bold text-ink">Confirm</h3>
+      <p id="modal-desc" class="text-sm text-slate-600 mt-2 mm-text">Are you sure?</p>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-stoneBorder text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-vermilion text-white text-sm font-medium hover:opacity-90">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stoneBorder">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-vermilion text-white flex items-center justify-center font-jp font-bold text-lg shadow-sm shrink-0">
+          漢
+        </div>
+        <div class="truncate">
+          <div class="font-bold text-ink leading-tight text-sm sm:text-base flex items-center gap-1.5">
+            <span class="jp-text">N3 漢字マスター</span>
+            <span class="hidden sm:inline-block text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-vermilion/10 text-vermilion font-semibold">EN · MM</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mm-text truncate">Speed Master N3 · ဂျပန်စာ အင်္ဂလိပ်/မြန်မာ</div>
+        </div>
+      </div>
+
+      <!-- Desktop Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Language Mode Switch -->
+        <div class="hidden sm:flex items-center bg-paper border border-stoneBorder rounded-xl p-0.5 text-xs font-medium" role="group" aria-label="Translation language">
+          <button data-lang="both" class="lang-btn px-2.5 py-1.5 rounded-lg transition-colors">EN+MM</button>
+          <button data-lang="mm" class="lang-btn px-2.5 py-1.5 rounded-lg transition-colors mm-text">မြန်မာ</button>
+          <button data-lang="en" class="lang-btn px-2.5 py-1.5 rounded-lg transition-colors">EN</button>
+        </div>
+
+        <!-- Furigana Toggle -->
+        <button id="toggle-furigana" title="Toggle Furigana readings" class="px-2.5 py-1.5 rounded-xl border border-stoneBorder text-xs font-medium flex items-center gap-1 hover:bg-paper transition-colors">
+          <span class="jp-text font-semibold">あ</span>
+          <span class="hidden md:inline">Furigana</span>
+        </button>
+
+        <!-- Audio test/mute -->
+        <button id="toggle-audio" title="Toggle Audio Pronunciation" class="p-2 rounded-xl border border-stoneBorder text-slate-600 hover:bg-paper transition-colors">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="border-t border-stoneBorder bg-white">
+      <div class="max-w-6xl mx-auto px-4 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <nav class="flex items-center gap-1 py-1.5" aria-label="Main navigation">
+          <button data-tab="learn" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Learn</span>
+          </button>
+          <button data-tab="flashcards" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Flashcards</span>
+          </button>
+          <button data-tab="quiz" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Drill Quiz</span>
+          </button>
+          <button data-tab="dictionary" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Kotoba Search</span>
+          </button>
+          <button data-tab="progress" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Progress</span>
+          </button>
+        </nav>
+
+        <!-- Mobile Language Selector -->
+        <select id="mobile-lang-select" class="sm:hidden text-xs border border-stoneBorder rounded-lg px-2 py-1 bg-paper font-medium shrink-0">
+          <option value="both">EN + မြန်မာ</option>
+          <option value="mm">မြန်မာ</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- Dynamic view container -->
+    <div id="view-learn" class="view-panel animate-fade"></div>
+    <div id="view-flashcards" class="view-panel hidden animate-fade"></div>
+    <div id="view-quiz" class="view-panel hidden animate-fade"></div>
+    <div id="view-dictionary" class="view-panel hidden animate-fade"></div>
+    <div id="view-progress" class="view-panel hidden animate-fade"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stoneBorder bg-white mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Based on <strong>N3 Speed Master Kanji</strong> — Units 1 &amp; 2 (10 Lessons, 88 Kanji, 280 Kotoba) with English &amp; Myanmar translations.</div>
+      <div class="mm-text">ဂျပန်စာ N3 ခန်းဂျိနှင့် စကားလုံး (Kotoba) လေ့လာရေး ဝဘ်ဆိုဒ်</div>
+    </div>
+  </footer>
+
+  <!-- App Data & Logic -->
+  <script>
+    // =========================================================================
+    // GROUNDED DATA FROM N3 SPEED MASTER KANJI.PDF (Unit 1 & Unit 2, Lessons 1-5 each)
+    // =========================================================================
+    const UNITS_DATA = [
+      {
+        id: 'u1',
+        number: 1,
+        titleJa: '飛行機',
+        reading: 'ひこうき',
+        titleEn: 'Airplane Travel',
+        titleMm: 'လေယာဉ်ခရီးစဉ်',
+        color: 'bg-sky-50 text-sky-800 border-sky-200',
+        lessons: [
+          {
+            id: 'u1-l1',
+            number: 1,
+            titleJa: 'ABC 空港で',
+            reading: 'ABC くうこうで',
+            titleEn: 'At ABC Airport',
+            titleMm: 'ABC လေဆိပ်တွင်',
+            dialogue: [
+              { speaker: 'マリオ', ja: 'ほんと、びっくりしたね。', en: 'Seriously, what a surprise!', mm: 'တကယ်ပဲ အံ့ဩစရာကောင်းလိုက်တာနော်။' },
+              { speaker: 'リサ', ja: 'びっくりしたよ〜。こんなことってあるんだね。', en: 'I know! I cannot believe we are on the same plane.', mm: 'အံ့ဩလိုက်တာ။ ဒီလိုမျိုးလည်း ကြုံရတာပါလားနော်။' },
+              { speaker: 'マリオ', ja: 'あ、そろそろスーツケースを預けないとね。', en: 'Well, we need to check our luggage soon.', mm: 'အာ၊ မကြာခင် ခရီးဆောင်အိတ်တွေကို အပ်ရတော့မယ်နော်။' },
+              { speaker: 'リサ', ja: 'うん。自分で持ち込む荷物と分けないとね、検査もあるし。', en: 'Yes. We need to separate our carry-ons since there is inspection too.', mm: 'အင်း။ ကိုယ်တိုင်ယူဆောင်သွားမယ့် ပစ္စည်းတွေနဲ့ ခွဲထားရမယ်နော်၊ စစ်ဆေးတာလည်း ရှိသေးတယ်။' }
+            ],
+            kanji: [
+              {
+                id: 'k-hi', char: '飛', strokes: 9, on: 'ヒ', kun: 'と-ぶ', coreEn: 'fly', coreMm: 'ပျံသန်းသည်',
+                words: [
+                  { w: '飛ぶ', r: 'とぶ', en: 'to fly', mm: 'ပျံသန်းသည်' },
+                  { w: '飛行場', r: 'ひこうじょう', en: 'airfield', mm: 'လေယာဉ်ကွင်း' }
+                ]
+              },
+              {
+                id: 'k-ki', char: '機', strokes: 16, on: 'キ', kun: '', coreEn: 'machine, device', coreMm: 'စက်၊ ကိရိယာ',
+                words: [
+                  { w: '飛行機', r: 'ひこうき', en: 'airplane', mm: 'လေယာဉ်ပျံ' },
+                  { w: '機械', r: 'きかい', en: 'machine', mm: 'စက်ပစ္စည်း' },
+                  { w: '洗濯機', r: 'せんたくき', en: 'washing machine', mm: 'အဝတ်လျှော်စက်' },
+                  { w: 'コピー機', r: 'コピーき', en: 'copy machine', mm: 'မိတ္တူကူးစက်' },
+                  { w: '機会', r: 'きかい', en: 'chance, opportunity', mm: 'အခွင့်အရေး' }
+                ]
+              },
+              {
+                id: 'k-ku', char: '空', strokes: 8, on: 'クウ', kun: 'そら・あ-く・あ-ける', coreEn: 'sky, empty', coreMm: 'ကောင်းကင်၊ လွတ်သည်',
+                words: [
+                  { w: '(〜が)空く', r: 'あく', en: 'to be empty, to be free', mm: 'လွတ်သည်၊ နေရာလွတ်သည်' },
+                  { w: '(〜を)空ける', r: 'あける', en: 'to free up', mm: 'နေရာဖယ်ပေးသည်' },
+                  { w: '空港', r: 'くうこう', en: 'airport', mm: 'လေဆိပ်' },
+                  { w: '空気', r: 'くうき', en: 'air, atmosphere', mm: 'လေ၊ လေထု' }
+                ]
+              },
+              {
+                id: 'k-ko', char: '港', strokes: 12, on: 'コウ', kun: 'みなと', coreEn: 'port, harbor', coreMm: 'ဆိပ်ကမ်း',
+                words: [
+                  { w: '港', r: 'みなと', en: 'port, harbor', mm: 'ဆိပ်ကမ်း' },
+                  { w: '港町', r: 'みなとまち', en: 'harbor town', mm: 'ဆိပ်ကမ်းမြို့' },
+                  { w: '横浜港', r: 'よこはまこう', en: 'Yokohama Harbor', mm: 'ယိုကိုဟားမားဆိပ်ကမ်း' }
+                ]
+              },
+              {
+                id: 'k-yo', char: '預', strokes: 13, on: 'ヨ', kun: 'あず-ける・あず-かる', coreEn: 'deposit, entrust', coreMm: 'အပ်နှံသည်',
+                words: [
+                  { w: '預ける', r: 'あずける', en: 'to entrust / deposit', mm: 'အပ်နှံသည်' },
+                  { w: '預かる', r: 'あずかる', en: 'to keep / hold for someone', mm: 'လက်ခံသိမ်းဆည်းသည်' },
+                  { w: '預金(する)', r: 'よきん', en: 'to deposit money', mm: 'ငွေအပ်သည်၊ ငွေစုသည်' }
+                ]
+              },
+              {
+                id: 'k-komu', char: '込', strokes: 5, on: '', kun: 'こ-む', coreEn: 'stuffed in, crowded', coreMm: 'ကျပ်သည်၊ ထည့်သည်',
+                words: [
+                  { w: '(〜が)込む', r: 'こむ', en: 'to be crowded', mm: 'လူစည်ကားသည်၊ ကျပ်သည်' },
+                  { w: '持ち込む', r: 'もちこむ', en: 'to bring inside', mm: 'ယူဆောင်လာသည်' },
+                  { w: '申し込む', r: 'もうしこむ', en: 'to apply', mm: 'လျှောက်ထားသည်' },
+                  { w: '申込書', r: 'もうしこみしょ', en: 'application form', mm: 'လျှောက်လွှာ' }
+                ]
+              },
+              {
+                id: 'k-ni', char: '荷', strokes: 10, on: '', kun: 'に', coreEn: 'baggage, load', coreMm: 'ပစ္စည်း၊ ဝန်',
+                words: [
+                  { w: '荷物', r: 'にもつ', en: 'luggage, baggage', mm: 'ခရီးဆောင်အိတ်၊ ပစ္စည်း' }
+                ]
+              },
+              {
+                id: 'k-ken', char: '検', strokes: 12, on: 'ケン', kun: '', coreEn: 'examination', coreMm: 'စစ်ဆေးခြင်း',
+                words: [
+                  { w: '検査(する)', r: 'けんさ', en: 'to inspect', mm: 'စစ်ဆေးသည်' },
+                  { w: '検索(する)', r: 'けんさく', en: 'to search', mm: 'ရှာဖွေသည်' }
+                ]
+              },
+              {
+                id: 'k-sa', char: '査', strokes: 9, on: 'サ', kun: '', coreEn: 'audit, investigation', coreMm: 'စုံစမ်းစစ်ဆေးမှု',
+                words: [
+                  { w: '調査(する)', r: 'ちょうさ', en: 'to inspect, investigate', mm: 'စုံစမ်းစစ်ဆေးသည်' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u1-l2',
+            number: 2,
+            titleJa: '飛行機の中で (1)',
+            reading: 'ひこうきのなかで (1)',
+            titleEn: 'On the Airplane (1)',
+            titleMm: 'လေယာဉ်ပေါ်တွင် (၁)',
+            dialogue: [
+              { speaker: 'リサ', ja: 'こんな時間なのに満席みたいだね…。ねえ、この番号って通路側？', en: 'Looks like it is full even at this hour... Hey, is this number an aisle seat?', mm: 'ဒီလိုအချိန်ကြီးတောင် ခုံအပြည့်ဖြစ်နေပုံပဲနော်…။ ဟေး ဒီနံပါတ်က လူသွားလမ်းဘက်လား။' },
+              { speaker: 'マリオ', ja: 'そう。座席代わってあげようか。僕は通路側でいいよ。', en: 'Yes. Let us switch seats. I am fine with the aisle side.', mm: 'ဟုတ်တယ်။ ထိုင်ခုံလဲပေးရမလား။ ငါက လူသွားလမ်းဘက်မှာပဲ ရတယ်။' }
+            ],
+            kanji: [
+              {
+                id: 'k-man', char: '満', strokes: 12, on: 'マン', kun: '', coreEn: 'full, satisfied', coreMm: 'ပြည့်သည်၊ ကျေနပ်သည်',
+                words: [
+                  { w: '満席', r: 'まんせき', en: 'all seats filled', mm: 'ထိုင်ခုံအပြည့်' },
+                  { w: '満員', r: 'まんいん', en: 'filled to capacity', mm: 'လူအပြည့်' },
+                  { w: '満室', r: 'まんしつ', en: 'full occupancy, no vacancy', mm: 'အခန်းအပြည့်' },
+                  { w: '満足(な)', r: 'まんぞく', en: 'satisfying', mm: 'ကျေနပ်ဖွယ်ကောင်းသော' },
+                  { w: '満足(する)', r: 'まんぞく', en: 'to be satisfied', mm: 'ကျေနပ်သည်' },
+                  { w: '不満', r: 'ふまん', en: 'unsatisfied', mm: 'မကျေနပ်မှု' }
+                ]
+              },
+              {
+                id: 'k-seki', char: '席', strokes: 10, on: 'セキ', kun: '', coreEn: 'seat', coreMm: 'ထိုင်ခုံ',
+                words: [
+                  { w: '私の席', r: 'わたしのせき', en: 'my seat', mm: 'ကျွန်ုပ်၏ထိုင်ခုံ' },
+                  { w: '出席(する)', r: 'しゅっせき', en: 'to attend, be present', mm: 'တက်ရောက်သည်' },
+                  { w: '欠席(する)', r: 'けっせき', en: 'to be absent', mm: 'ပျက်ကွက်သည်' }
+                ]
+              },
+              {
+                id: 'k-ban', char: '番', strokes: 12, on: 'バン', kun: '', coreEn: 'number (#), turn', coreMm: 'နံပါတ်၊ အလှည့်',
+                words: [
+                  { w: '一番', r: 'いちばん', en: 'No. 1, the best', mm: 'နံပါတ် ၁၊ အကောင်းဆုံး' },
+                  { w: '〜番目', r: 'ばんめ', en: 'No. ~, ~nd/rd/th', mm: '〜ခုမြောက်' },
+                  { w: '9番', r: 'きゅうばん', en: 'No. 9', mm: 'နံပါတ် ၉' },
+                  { w: '交番', r: 'こうばん', en: 'police box', mm: 'ရဲကင်း' }
+                ]
+              },
+              {
+                id: 'k-go', char: '号', strokes: 5, on: 'ゴウ', kun: '', coreEn: 'number, title', coreMm: 'နံပါတ်၊ အမှတ်',
+                words: [
+                  { w: '番号', r: 'ばんごう', en: 'number', mm: 'နံပါတ်' },
+                  { w: '3号車', r: 'さんごうしゃ', en: 'Car 3', mm: 'အတွဲနံပါတ် ၃' },
+                  { w: '信号', r: 'しんごう', en: 'signal light, traffic light', mm: 'မီးပွိုင့်၊ အချက်ပြမီး' },
+                  { w: '記号', r: 'きごう', en: 'symbol', mm: 'သင်္ကေတ' }
+                ]
+              },
+              {
+                id: 'k-ro', char: '路', strokes: 13, on: 'ロ', kun: '', coreEn: 'path, road', coreMm: 'လမ်း',
+                words: [
+                  { w: '通路', r: 'つうろ', en: 'aisle, pathway', mm: 'လူသွားလမ်း၊ စင်္ကြံ' },
+                  { w: '道路', r: 'どうろ', en: 'road, street', mm: 'လမ်းမကြီး' },
+                  { w: '線路', r: 'せんろ', en: 'railway, train track', mm: 'ရထားလမ်း' }
+                ]
+              },
+              {
+                id: 'k-gawa', char: '側', strokes: 11, on: '', kun: 'がわ', coreEn: 'side, adjacent', coreMm: 'ဘက်၊ ဘေး',
+                words: [
+                  { w: '右側', r: 'みぎがわ', en: 'right side', mm: 'ညာဘက်' },
+                  { w: '外側', r: 'そとがわ', en: 'outside, outer side', mm: 'အပြင်ဘက်' },
+                  { w: '通路側', r: 'つうろがわ', en: 'aisle-side (seat)', mm: 'လူသွားလမ်းဘက်' }
+                ]
+              },
+              {
+                id: 'k-za', char: '座', strokes: 10, on: 'ザ', kun: 'すわ-る', coreEn: 'sit', coreMm: 'ထိုင်သည်',
+                words: [
+                  { w: '(〜に)座る', r: 'すわる', en: 'to sit', mm: 'ထိုင်သည်' },
+                  { w: '座席', r: 'ざせき', en: 'seat', mm: 'ထိုင်ခုံ' },
+                  { w: '口座', r: 'こうざ', en: 'bank account', mm: 'ဘဏ်အကောင့်' }
+                ]
+              },
+              {
+                id: 'k-mado', char: '窓', strokes: 11, on: '', kun: 'まど', coreEn: 'window', coreMm: 'ပြတင်းပေါက်',
+                words: [
+                  { w: '窓', r: 'まど', en: 'window', mm: 'ပြတင်းပေါက်' },
+                  { w: '窓側', r: 'まどがわ', en: 'window seat', mm: 'ပြတင်းပေါက်ဘက်' },
+                  { w: '窓口', r: 'まどぐち', en: 'counter, contact desk', mm: 'ကောင်တာ' },
+                  { w: '窓ガラス', r: 'まどガラス', en: 'window pane', mm: 'ပြတင်းပေါက်မှန်' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u1-l3',
+            number: 3,
+            titleJa: '飛行機の中で (2)',
+            reading: 'ひこうきのなかで (2)',
+            titleEn: 'On the Airplane (2)',
+            titleMm: 'လေယာဉ်ပေါ်တွင် (၂)',
+            dialogue: [
+              { speaker: 'マリオ', ja: 'このボタンを押すと、ゲームの画面になるよ。', en: 'If you push this button, the screen switches to game mode.', mm: 'ဒီခလုတ်ကို နှိပ်လိုက်ရင် ဂိမ်းဖန်သားပြင် ပေါ်လာမယ်နော်။' },
+              { speaker: 'リサ', ja: 'これを押すと、前の画面に戻るね。どんな番組が見られるか確認しようっと。', en: 'If you push this button, it goes back. Let us check what programs we can watch.', mm: 'ဒါကိုနှိပ်ရင် အရင်ဖန်သားပြင်ကို ပြန်ရောက်သွားတာပဲ။ ဘယ်လိုအစီအစဉ်တွေ ကြည့်လို့ရမလဲ စစ်ကြည့်ဦးမယ်။' }
+            ],
+            kanji: [
+              {
+                id: 'k-osu', char: '押', strokes: 8, on: '', kun: 'お-す・お-さえる', coreEn: 'push', coreMm: 'တွန်းသည်၊ နှိပ်သည်',
+                words: [
+                  { w: '押す', r: 'おす', en: 'to push', mm: 'တွန်းသည်၊ နှိပ်သည်' },
+                  { w: '押し入れ', r: 'おしいれ', en: 'closet (to push in)', mm: 'ဂျပန်ဗီရို' },
+                  { w: '押さえる', r: 'おさえる', en: 'to force down', mm: 'ဖိထားသည်' }
+                ]
+              },
+              {
+                id: 'k-men', char: '面', strokes: 9, on: 'メン', kun: '', coreEn: 'surface, face', coreMm: 'မျက်နှာပြင်',
+                words: [
+                  { w: '面', r: 'めん', en: 'aspect, surface', mm: 'မျက်နှာပြင်၊ ဘက်' },
+                  { w: '画面', r: 'がめん', en: 'screen', mm: 'ဖန်သားပြင်' },
+                  { w: '場面', r: 'ばめん', en: 'scene, setting', mm: 'မြင်ကွင်း၊ အခန်း' }
+                ]
+              },
+              {
+                id: 'k-modo', char: '戻', strokes: 7, on: '', kun: 'もど-る・もど-す', coreEn: 'return, go back', coreMm: 'ပြန်လာသည်',
+                words: [
+                  { w: '(〜が)戻る', r: 'もどる', en: 'to return, go back', mm: 'ပြန်လာသည်' },
+                  { w: '(〜を)戻す', r: 'もどす', en: 'to return, put back', mm: 'ပြန်ထားသည်' }
+                ]
+              },
+              {
+                id: 'k-kumi', char: '組', strokes: 11, on: '', kun: 'く-む・く-み・-ぐみ', coreEn: 'group, class', coreMm: 'အုပ်စု၊ အဖွဲ့',
+                words: [
+                  { w: '番組', r: 'ばんぐみ', en: 'program', mm: 'အစီအစဉ်' },
+                  { w: '〜組', r: 'くみ', en: '~ group, ~ set', mm: '〜အုပ်စု၊ 〜အတန်း' },
+                  { w: '組む', r: 'くむ', en: 'to form a pair or group', mm: 'ဖွဲ့စည်းသည်' },
+                  { w: '組み立てる', r: 'くみたてる', en: 'to put together, construct', mm: 'တပ်ဆင်သည်' }
+                ]
+              },
+              {
+                id: 'k-kaku', char: '確', strokes: 14, on: 'カク', kun: 'たし-かめる・たし-か', coreEn: 'verify, confirm', coreMm: 'သေချာသည်၊ စစ်ဆေးသည်',
+                words: [
+                  { w: '確かめる', r: 'たしかめる', en: 'to verify, check', mm: 'သေချာအောင်စစ်သည်' },
+                  { w: '確か', r: 'たしか', en: 'definitely', mm: 'သေချာသည်' },
+                  { w: '確かな', r: 'たしかな', en: 'definite, reliable', mm: 'သေချာသော' },
+                  { w: '確かに', r: 'たしかに', en: 'definitely, certainly', mm: 'သေချာပေါက်' },
+                  { w: '正確(な)', r: 'せいかく', en: 'accurate', mm: 'တိကျသော' }
+                ]
+              },
+              {
+                id: 'k-nin', char: '認', strokes: 14, on: 'ニン', kun: '', coreEn: 'acknowledge', coreMm: 'အတည်ပြုသည်',
+                words: [
+                  { w: '確認(する)', r: 'かくにん', en: 'to verify, confirm', mm: 'အတည်ပြုသည်' }
+                ]
+              },
+              {
+                id: 'k-choku', char: '直', strokes: 8, on: 'チョク', kun: 'なお-す・なお-る', coreEn: 'straight, direct', coreMm: 'တိုက်ရိုက်၊ ပြင်သည်',
+                words: [
+                  { w: '(〜を)直す', r: 'なおす', en: 'to fix, correct', mm: 'ပြင်ဆင်သည်' },
+                  { w: '(〜が)直る', r: 'なおる', en: 'to recover, be fixed', mm: 'ပြန်ကောင်းသွားသည်' },
+                  { w: '直後', r: 'ちょくご', en: 'directly after', mm: 'ပြီးပြီးချင်း' },
+                  { w: '直線', r: 'ちょくせん', en: 'direct line', mm: 'မျဉ်းဖြောင့်' },
+                  { w: '直接', r: 'ちょくせつ', en: 'direct', mm: 'တိုက်ရိုက်' }
+                ]
+              },
+              {
+                id: 'k-yu', char: '遊', strokes: 12, on: 'ユウ', kun: 'あそ-ぶ', coreEn: 'play', coreMm: 'ဆော့ကစားသည်',
+                words: [
+                  { w: '遊ぶ', r: 'あそぶ', en: 'to play', mm: 'ဆော့ကစားသည်' },
+                  { w: '遊園地', r: 'ゆうえんち', en: 'amusement park', mm: 'ကစားကွင်း' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u1-l4',
+            number: 4,
+            titleJa: '飛行機の中で (3)',
+            reading: 'ひこうきのなかで (3)',
+            titleEn: 'On the Airplane (3)',
+            titleMm: 'လေယာဉ်ပေါ်တွင် (၃)',
+            dialogue: [
+              { speaker: 'パイロット', ja: '現在、東京の天気は…', en: 'The current weather in Tokyo is...', mm: 'ယခု တိုကျိုမြို့၏ ရာသီဥတုမှာ…' },
+              { speaker: 'リサ', ja: '雑誌読んでたら、眠くなっちゃった。ちょっと寝るね。', en: 'I got sleepy reading magazines. I am gonna sleep a bit.', mm: 'မဂ္ဂဇင်းဖတ်ရင်း အိပ်ချင်လာပြီ။ ခဏအိပ်လိုက်ဦးမယ်နော်။' },
+              { speaker: 'マリオ', ja: 'うん。僕は読書する。本を一冊持ってきたから。', en: 'OK. I brought a book with me, so I am going to read that.', mm: 'အင်း။ ငါတော့ စာဖတ်မယ်။ စာအုပ်တစ်အုပ် ယူလာလို့။' }
+            ],
+            kanji: [
+              {
+                id: 'k-gen', char: '現', strokes: 11, on: 'ゲン', kun: 'あらわ-れる', coreEn: 'present, current', coreMm: 'လက်ရှိ၊ ပေါ်လာသည်',
+                words: [
+                  { w: '現れる', r: 'あらわれる', en: 'to appear', mm: 'ပေါ်ထွက်လာသည်' },
+                  { w: '現代', r: 'げんだい', en: 'the present era', mm: 'မျက်မှောက်ခေတ်' },
+                  { w: '現金', r: 'げんきん', en: 'cash', mm: 'ငွေသား' },
+                  { w: '表現(する)', r: 'ひょうげん', en: 'to express, show', mm: 'ဖော်ပြသည်' }
+                ]
+              },
+              {
+                id: 'k-zai', char: '在', strokes: 6, on: 'ザイ', kun: '', coreEn: 'existing', coreMm: 'ရှိနေသည်',
+                words: [
+                  { w: '現在', r: 'げんざい', en: 'current, present', mm: 'လက်ရှိ၊ ယခု' },
+                  { w: '不在', r: 'ふざい', en: 'absence', mm: 'မရှိခြင်း' }
+                ]
+              },
+              {
+                id: 'k-zatsu', char: '雑', strokes: 14, on: 'ザツ・ザッ-', coreEn: 'miscellany', coreMm: 'ရောထွေးသော',
+                words: [
+                  { w: '雑誌', r: 'ざっし', en: 'magazine', mm: 'မဂ္ဂဇင်း' },
+                  { w: '雑音', r: 'ざつおん', en: 'cacophony, noise', mm: 'ဆူညံသံ' },
+                  { w: '複雑(な)', r: 'ふくざつ', en: 'complicated', mm: 'ရှုပ်ထွေးသော' }
+                ]
+              },
+              {
+                id: 'k-min', char: '眠', strokes: 10, on: 'ミン', kun: 'ねむ-る・ねむ-い', coreEn: 'sleepiness', coreMm: 'အိပ်ချင်သည်',
+                words: [
+                  { w: '眠い', r: 'ねむい', en: 'sleepy, tired', mm: 'အိပ်ချင်သော' }
+                ]
+              },
+              {
+                id: 'k-neru', char: '寝', strokes: 13, on: '', kun: 'ね-る', coreEn: 'sleep', coreMm: 'အိပ်သည်',
+                words: [
+                  { w: '寝る', r: 'ねる', en: 'to sleep', mm: 'အိပ်သည်' },
+                  { w: '昼寝', r: 'ひるね', en: 'afternoon nap', mm: 'နေ့လယ်တစ်ရေးအိပ်' },
+                  { w: '寝坊(する)', r: 'ねぼう', en: 'to oversleep', mm: 'အိပ်ရာထနောက်ကျသည်' }
+                ]
+              },
+              {
+                id: 'k-doku', char: '読', strokes: 14, on: 'ドク', kun: 'よ-む', coreEn: 'read', coreMm: 'ဖတ်သည်',
+                words: [
+                  { w: '読書', r: 'どくしょ', en: 'reading', mm: 'စာဖတ်ခြင်း' },
+                  { w: '音読み', r: 'おんよみ', en: 'Chinese On\'yomi reading', mm: 'အွန်ယိုမိ အသံထွက်' },
+                  { w: '訓読み', r: 'くんよみ', en: 'Japanese Kun\'yomi reading', mm: 'ခွန်ယိုမိ အသံထွက်' }
+                ]
+              },
+              {
+                id: 'k-satsu', char: '冊', strokes: 5, on: 'サツ', kun: '', coreEn: 'book, issue', coreMm: 'စာအုပ် (ရေတွက်ပုံ)',
+                words: [
+                  { w: '〜冊', r: 'さつ', en: '~ books, ~ copies', mm: '〜အုပ် (စာအုပ်ရေတွက်)' }
+                ]
+              },
+              {
+                id: 'k-obo', char: '覚', strokes: 12, on: '', kun: 'さ-める・さ-ます・おぼ-える', coreEn: 'remember, awaken', coreMm: 'နိုးသည်၊ မှတ်မိသည်',
+                words: [
+                  { w: '目が覚める', r: 'めがさめる', en: 'to awaken', mm: 'နိုးလာသည်' },
+                  { w: '目を覚ます', r: 'めをさます', en: 'to wake someone up', mm: 'နှိုးသည်' },
+                  { w: '覚える', r: 'おぼえる', en: 'to remember', mm: 'မှတ်မိသည်' },
+                  { w: '目覚まし時計', r: 'めざましどけい', en: 'alarm clock', mm: 'နှိုးစက်နာရီ' }
+                ]
+              },
+              {
+                id: 'k-dai', char: '代', strokes: 5, on: 'ダイ', kun: 'か-わる', coreEn: 'substitute, charge', coreMm: 'အစားထိုးသည်၊ အခကြေးငွေ',
+                words: [
+                  { w: '代わる', r: 'かわる', en: 'to replace, substitute', mm: 'အစားထိုးသည်' },
+                  { w: '代わりに', r: 'かわりに', en: 'in place of', mm: '〜အစား' },
+                  { w: '時代', r: 'じだい', en: 'era, period', mm: 'ခေတ်၊ ကာလ' },
+                  { w: '代金', r: 'だいきん', en: 'cost, bill', mm: 'ကျသင့်ငွေ' },
+                  { w: '電気代', r: 'でんきだい', en: 'electric bill', mm: 'မီတာခ' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u1-l5',
+            number: 5,
+            titleJa: '日本の空港で',
+            reading: 'にほんのくうこうで',
+            titleEn: 'At the Japanese Airport',
+            titleMm: 'ဂျပန်လေဆိပ်တွင်',
+            dialogue: [
+              { speaker: 'リサ', ja: '係の人に入国の目的も聞かれるよね。', en: 'The staff is going to ask our purpose for entering the country.', mm: 'တာဝန်ကျဝန်ထမ်းက နိုင်ငံထဲဝင်ရတဲ့ ရည်ရွယ်ချက်ကိုလည်း မေးလိမ့်မယ်နော်။' },
+              { speaker: 'マリオ', ja: 'うん。マリオは留学だよね。私は仕事。研修と言ったほうがいいかな。', en: 'OK. You are here as an exchange student, I am here for work. I wonder if I should say training.', mm: 'အင်း။ မာရီယိုက ကျောင်းတက်ဖို့ပေါ့နော်။ ငါက အလုပ်ကိစ္စ။ သင်တန်းတက်ဖို့လို့ ပြောရင် ပိုကောင်းမလား။' }
+            ],
+            kanji: [
+              {
+                id: 'k-kei', char: '係', strokes: 9, on: 'ケイ', kun: 'かかり', coreEn: 'duty, person in charge', coreMm: 'တာဝန်ခံ၊ ဆက်စပ်မှု',
+                words: [
+                  { w: '係', r: 'かかり', en: 'duty', mm: 'တာဝန်' },
+                  { w: '係員', r: 'かかりいん', en: 'person in charge, staff', mm: 'တာဝန်ကျဝန်ထမ်း' },
+                  { w: '関係(する)', r: 'かんけい', en: 'to connect, relate', mm: 'သက်ဆိုင်သည်' }
+                ]
+              },
+              {
+                id: 'k-teki', char: '的', strokes: 8, on: 'テキ', kun: '', coreEn: 'target, relating to', coreMm: 'ရည်ရွယ်ချက်၊ 〜ဆိုင်ရာ',
+                words: [
+                  { w: '目的', r: 'もくてき', en: 'objective, target', mm: 'ရည်ရွယ်ချက်' },
+                  { w: '世界的(な)', r: 'せかいてき', en: 'worldwide', mm: 'ကမ္ဘာလုံးဆိုင်ရာ' },
+                  { w: '〜的(な)', r: 'てき', en: 'related to ~', mm: '〜နှင့်ဆိုင်သော' }
+                ]
+              },
+              {
+                id: 'k-kan', char: '観', strokes: 18, on: 'カン', kun: '', coreEn: 'watch, see', coreMm: 'ကြည့်ရှုသည်',
+                words: [
+                  { w: '観光', r: 'かんこう', en: 'sightseeing, tourism', mm: 'ခရီးသွားလည်ပတ်ခြင်း' },
+                  { w: '観客', r: 'かんきゃく', en: 'tourist, spectator', mm: 'ပရိသတ်၊ ခရီးသွား' }
+                ]
+              },
+              {
+                id: 'k-shu', char: '修', strokes: 10, on: 'シュウ', kun: '', coreEn: 'discipline, training', coreMm: 'လေ့ကျင့်သည်၊ ပြင်ဆင်သည်',
+                words: [
+                  { w: '研修(する)', r: 'けんしゅう', en: 'to train', mm: 'သင်တန်းတက်သည်' },
+                  { w: '修理(する)', r: 'しゅうり', en: 'to repair', mm: 'ပြုပြင်သည်' }
+                ]
+              },
+              {
+                id: 'k-ryu', char: '留', strokes: 10, on: 'リュウ・ル', kun: 'と-まる・と-める', coreEn: 'detain, halt', coreMm: 'နေထိုင်သည်၊ ရပ်တန့်သည်',
+                words: [
+                  { w: '留学(する)', r: 'りゅうがく', en: 'to study abroad', mm: 'နိုင်ငံခြားပညာသင်သည်' },
+                  { w: '留守', r: 'るす', en: 'away from home', mm: 'အိမ်မှာမရှိခြင်း' },
+                  { w: '留守番', r: 'るすばん', en: 'house sitting', mm: 'အိမ်စောင့်ခြင်း' }
+                ]
+              },
+              {
+                id: 'k-haku', char: '泊', strokes: 8, on: 'ハク', kun: 'と-まる・と-める', coreEn: 'stay overnight', coreMm: 'ညအိပ်တည်းခိုသည်',
+                words: [
+                  { w: '(〜に)泊まる', r: 'とまる', en: 'to stay overnight', mm: 'ညအိပ်သည်' },
+                  { w: '(〜を)泊める', r: 'とめる', en: 'to put up for the night', mm: 'ညအိပ်ခွင့်ပေးသည်' },
+                  { w: '1泊2日', r: 'いっぱくふつか', en: '2 days, 1 night', mm: '၁ ညအိပ် ၂ ရက်' },
+                  { w: '2泊3日', r: 'にはくみっか', en: '3 days, 2 nights', mm: '၂ ညအိပ် ၃ ရက်' },
+                  { w: '宿泊(する)', r: 'しゅくはく', en: 'to stay in lodgings', mm: 'တည်းခိုသည်' }
+                ]
+              },
+              {
+                id: 'k-kata', char: '片', strokes: 4, on: '', kun: 'かた', coreEn: 'fragment, one side', coreMm: 'တစ်ဖက်၊ တစ်ခြမ်း',
+                words: [
+                  { w: '片方', r: 'かたほう', en: 'one side, one part', mm: 'တစ်ဖက်' },
+                  { w: '片手', r: 'かたて', en: 'one hand', mm: 'လက်တစ်ဖက်' },
+                  { w: '片付ける', r: 'かたづける', en: 'to tidy up', mm: 'သိမ်းဆည်းရှင်းလင်းသည်' }
+                ]
+              },
+              {
+                id: 'k-ryo', char: '両', strokes: 6, on: 'リョウ', kun: '', coreEn: 'both', coreMm: 'နှစ်ဖက်စလုံး',
+                words: [
+                  { w: '両方', r: 'りょうほう', en: 'both', mm: 'နှစ်ခုစလုံး' },
+                  { w: '両側', r: 'りょうがわ', en: 'both sides', mm: 'ဘေးနှစ်ဖက်စလုံး' },
+                  { w: '両手', r: 'りょうて', en: 'both hands', mm: 'လက်နှစ်ဖက်စလုံး' },
+                  { w: '両親', r: 'りょうしん', en: 'parents', mm: 'မိဘနှစ်ပါး' }
+                ]
+              },
+              {
+                id: 'k-kae', char: '替', strokes: 12, on: '', kun: 'か-える・-が-える', coreEn: 'exchange', coreMm: 'လဲလှယ်သည်',
+                words: [
+                  { w: '着替える', r: 'きがえる', en: 'to change clothes', mm: 'အဝတ်အစားလဲသည်' },
+                  { w: '両替(する)', r: 'りょうがえ', en: 'to exchange money', mm: 'ငွေလဲလှယ်သည်' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u2',
+        number: 2,
+        titleJa: '外出',
+        reading: 'がいしゅつ',
+        titleEn: 'Going Outside',
+        titleMm: 'အပြင်ထွက်ခြင်း',
+        color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        lessons: [
+          {
+            id: 'u2-l1',
+            number: 1,
+            titleJa: '駅のホームで',
+            reading: 'えきのホームで',
+            titleEn: 'At the Station Platform',
+            titleMm: 'ဘူတာရုံပလက်ဖောင်းတွင်',
+            dialogue: [
+              { speaker: 'リサ', ja: '特急はこの駅を通過するけど、快速は止まるんでしょ？', en: 'The express train passes this station, but the rapid train stops here, right?', mm: 'အထူးအမြန်ရထားက ဒီဘူတာကို ဖြတ်ကျော်သွားပေမဲ့ အမြန်ရထားက ရပ်တယ်မဟုတ်လား။' },
+              { speaker: 'マリオ', ja: 'うん。次の快速は6番線から10時10分発だって。', en: 'Yup. They say the next rapid train arrives on track 6 at 10:10.', mm: 'အင်း။ နောက်လာမယ့် အမြန်ရထားက ပလက်ဖောင်း ၆ ကနေ ၁၀ နာရီ ၁၀ မိနစ် ထွက်မှာတဲ့။' }
+            ],
+            kanji: [
+              {
+                id: 'k-ka', char: '過', strokes: 12, on: 'カ', kun: 'す-ぎる・す-ごす', coreEn: 'exceed, pass by', coreMm: 'လွန်သည်၊ ဖြတ်သွားသည်',
+                words: [
+                  { w: '過ぎる', r: 'すぎる', en: 'to exceed, go past', mm: 'ကျော်လွန်သည်' },
+                  { w: '〜時過ぎ', r: 'じすぎ', en: 'after ~ o\'clock', mm: '〜နာရီကျော်' },
+                  { w: '過ごす', r: 'すごす', en: 'to pass the time', mm: 'အချိန်ကုန်ဆုံးသည်' },
+                  { w: '通過(する)', r: 'つうか', en: 'to pass by/through', mm: 'ဖြတ်ကျော်သွားသည်' },
+                  { w: '過去', r: 'かこ', en: 'the past', mm: 'အတိတ်' }
+                ]
+              },
+              {
+                id: 'k-kai', char: '快', strokes: 7, on: 'カイ', kun: '', coreEn: 'pleasant', coreMm: 'သက်သောင့်သက်သာ',
+                words: [
+                  { w: '快速', r: 'かいそく', en: 'rapid, express', mm: 'အမြန်ရထား' },
+                  { w: '快適(な)', r: 'かいてき', en: 'pleasant', mm: 'သက်သောင့်သက်သာရှိသော' }
+                ]
+              },
+              {
+                id: 'k-soku', char: '速', strokes: 10, on: 'ソク', kun: 'はや-い', coreEn: 'fast, rapid', coreMm: 'မြန်ဆန်သော',
+                words: [
+                  { w: '速い', r: 'はやい', en: 'fast', mm: 'မြန်သော' },
+                  { w: '速度', r: 'そくど', en: 'speed', mm: 'အမြန်နှုန်း' },
+                  { w: '高速道路', r: 'こうそくどうろ', en: 'highway, expressway', mm: 'အမြန်လမ်းမကြီး' }
+                ]
+              },
+              {
+                id: 'k-ji', char: '次', strokes: 6, on: 'ジ', kun: 'つぎ', coreEn: 'next', coreMm: 'နောက်တစ်ခု',
+                words: [
+                  { w: '次', r: 'つぎ', en: 'next', mm: 'နောက်တစ်ခု' },
+                  { w: '次回', r: 'じかい', en: 'next time', mm: 'နောက်တစ်ကြိမ်' },
+                  { w: '目次', r: 'もくじ', en: 'table of contents', mm: 'မာတိကာ' }
+                ]
+              },
+              {
+                id: 'k-sen', char: '線', strokes: 15, on: 'セン', kun: '', coreEn: 'line, thread', coreMm: 'လိုင်း၊ မျဉ်း',
+                words: [
+                  { w: '6番線', r: 'ろくばんせん', en: 'No. 6 line / track', mm: 'လမ်းကြောင်း ၆' },
+                  { w: '線路', r: 'せんろ', en: 'tracks', mm: 'ရထားသံလမ်း' },
+                  { w: '直線', r: 'ちょくせん', en: 'straight line', mm: 'မျဉ်းဖြောင့်' }
+                ]
+              },
+              {
+                id: 'k-hatsu', char: '発', strokes: 9, on: 'ハツ・ハッ-・パツ', kun: '', coreEn: 'launch, depart', coreMm: 'ထွက်ခွာသည်',
+                words: [
+                  { w: '10時発', r: 'じゅうじはつ', en: 'departing at 10 o\'clock', mm: '၁၀ နာရီထွက်' },
+                  { w: '東京発', r: 'とうきょうはつ', en: 'departing from Tokyo', mm: 'တိုကျိုမှထွက်' },
+                  { w: '発見(する)', r: 'はっけん', en: 'to find, discover', mm: 'ရှာဖွေတွေ့ရှိသည်' },
+                  { w: '出発(する)', r: 'しゅっぱつ', en: 'to depart', mm: 'ထွက်ခွာသည်' },
+                  { w: '発売(する)', r: 'はつばい', en: 'to sell, release', mm: 'စတင်ရောင်းချသည်' },
+                  { w: '発表(する)', r: 'はっぴょう', en: 'to present, announce', mm: 'ကြေညာသည်' }
+                ]
+              },
+              {
+                id: 'k-fu', char: '普', strokes: 12, on: 'フ', kun: '', coreEn: 'regular, common', coreMm: 'သာမန်၊ ပုံမှန်',
+                words: [
+                  { w: '普通', r: 'ふつう', en: 'normal, regular', mm: 'သာမန်၊ ပုံမှန်' },
+                  { w: '普段', r: 'ふだん', en: 'usual, ordinary', mm: 'ပုံမှန်အချိန်များတွင်' }
+                ]
+              },
+              {
+                id: 'k-kaku2', char: '各', strokes: 6, on: 'カク・カッ-', kun: '', coreEn: 'each, every', coreMm: 'တစ်ခုစီ၊ အသီးသီး',
+                words: [
+                  { w: '各駅', r: 'かくえき', en: 'each station', mm: 'ဘူတာတိုင်း' },
+                  { w: '各自', r: 'かくじ', en: 'each (and every)', mm: 'တစ်ဦးချင်းစီ' },
+                  { w: '各国', r: 'かっこく', en: 'each country', mm: 'နိုင်ငံအသီးသီး' },
+                  { w: '各クラス', r: 'かくクラス', en: 'each class', mm: 'အတန်းတိုင်း' }
+                ]
+              },
+              {
+                id: 'k-tetsu', char: '鉄', strokes: 13, on: 'テツ', kun: '', coreEn: 'iron', coreMm: 'သံ',
+                words: [
+                  { w: '鉄', r: 'てつ', en: 'iron', mm: 'သံ' },
+                  { w: '鉄道', r: 'てつどう', en: 'railroad, railway', mm: 'ရထားလမ်း' },
+                  { w: '地下鉄', r: 'ちかてつ', en: 'subway', mm: 'မြေအောက်ရထား' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u2-l2',
+            number: 2,
+            titleJa: '乗り換えの駅で (1)',
+            reading: 'のりかえのえきで (1)',
+            titleEn: 'At the Changing Station (1)',
+            titleMm: 'ရထားပြောင်းစီးသည့်ဘူတာတွင် (၁)',
+            dialogue: [
+              { speaker: 'マリオ', ja: '乗車券と特急券を買わなきゃ。', en: 'We gotta buy a passenger ticket and express ticket.', mm: 'ရထားစီးလက်မှတ်နဲ့ အထူးအမြန်လက်မှတ် ဝယ်ရမယ်။' },
+              { speaker: 'リサ', ja: '特急の指定席は完売か。自由席で行くしかないね。', en: 'Reserved seat tickets for the express are sold out? We have to go non-reserved, I guess.', mm: 'အထူးအမြန်ရထားရဲ့ နံပါတ်တပ်ခုံတွေ ကုန်သွားပြီလား။ လွတ်လပ်ခုံနဲ့ပဲ သွားရတော့မှာပေါ့။' }
+            ],
+            kanji: [
+              {
+                id: 'k-kan2', char: '換', strokes: 12, on: 'カン', kun: 'か-える', coreEn: 'trade, exchange', coreMm: 'လဲလှယ်သည်၊ ပြောင်းသည်',
+                words: [
+                  { w: '乗り換える', r: 'のりかえる', en: 'to switch, change trains', mm: 'ရထားပြောင်းစီးသည်' },
+                  { w: '乗り換え', r: 'のりかえ', en: 'connection, layover', mm: 'ပြောင်းစီးခြင်း' },
+                  { w: '交換(する)', r: 'こうかん', en: 'to trade, exchange', mm: 'လဲလှယ်သည်' }
+                ]
+              },
+              {
+                id: 'k-ken2', char: '券', strokes: 8, on: 'ケン', kun: '', coreEn: 'ticket, coupon', coreMm: 'လက်မှတ်',
+                words: [
+                  { w: '乗車券', r: 'じょうしゃけん', en: 'train ticket', mm: 'ရထားစီးလက်မှတ်' },
+                  { w: '特急券', r: 'とっきゅうけん', en: 'express ticket', mm: 'အထူးအမြန်လက်မှတ်' },
+                  { w: '招待券', r: 'しょうたいけん', en: 'complimentary ticket', mm: 'ဖိတ်စာလက်မှတ်' },
+                  { w: '券売機', r: 'けんばいき', en: 'ticket machine', mm: 'လက်မှတ်ရောင်းစက်' },
+                  { w: '入場券', r: 'にゅうじょうけん', en: 'entrance ticket', mm: 'ဝင်ကြေးလက်မှတ်' }
+                ]
+              },
+              {
+                id: 'k-shi', char: '指', strokes: 9, on: 'シ', kun: 'ゆび', coreEn: 'finger, point', coreMm: 'လက်ချောင်း၊ ညွှန်ပြသည်',
+                words: [
+                  { w: '指', r: 'ゆび', en: 'finger', mm: 'လက်ချောင်း' },
+                  { w: '指輪', r: 'ゆびわ', en: 'ring', mm: 'လက်စွပ်' },
+                  { w: '指定(する)', r: 'してい', en: 'to designate', mm: 'သတ်မှတ်သည်' },
+                  { w: '指定席', r: 'していせき', en: 'reserved seat', mm: 'ကြိုတင်မှာယူထားသောခုံ' },
+                  { w: '指定券', r: 'していけん', en: 'reserved seat ticket', mm: 'နံပါတ်တပ်ထိုင်ခုံလက်မှတ်' }
+                ]
+              },
+              {
+                id: 'k-tei', char: '定', strokes: 8, on: 'テイ', kun: '', coreEn: 'determined, set', coreMm: 'သတ်မှတ်ထားသော',
+                words: [
+                  { w: '予定', r: 'よてい', en: 'reservation, schedule', mm: 'အစီအစဉ်' },
+                  { w: '定食', r: 'ていしょく', en: 'meal set', mm: 'ထမင်းဟင်းစုံတွဲ' },
+                  { w: '定員', r: 'ていいん', en: 'quota, capacity', mm: 'လက်ခံနိုင်သည့်ဦးရေ' },
+                  { w: '定休日', r: 'ていきゅうび', en: 'regular holiday', mm: 'ပုံမှန်ပိတ်ရက်' },
+                  { w: '定価', r: 'ていか', en: 'fixed price', mm: 'သတ်မှတ်ဈေးနှုန်း' }
+                ]
+              },
+              {
+                id: 'k-kan3', char: '完', strokes: 7, on: 'カン', kun: '', coreEn: 'complete', coreMm: 'ပြီးပြည့်စုံသည်',
+                words: [
+                  { w: '完売', r: 'かんばい', en: 'sold out', mm: 'ရောင်းကုန်သွားခြင်း' },
+                  { w: '完成(する)', r: 'かんせい', en: 'to complete', mm: 'ပြီးစီးသည်' },
+                  { w: '完全(な)', r: 'かんぜん', en: 'complete', mm: 'လုံးဝပြီးပြည့်စုံသော' }
+                ]
+              },
+              {
+                id: 'k-yu2', char: '由', strokes: 5, on: 'ユウ', kun: '', coreEn: 'reason, cause', coreMm: 'အကြောင်းရင်း၊ လွတ်လပ်မှု',
+                words: [
+                  { w: '自由', r: 'じゆう', en: 'freedom', mm: 'လွတ်လပ်မှု' },
+                  { w: '自由席', r: 'じゆうせき', en: 'non-reserved seat', mm: 'လွတ်လပ်ခုံ' },
+                  { w: '理由', r: 'りゆう', en: 'reason', mm: 'အကြောင်းရင်း' }
+                ]
+              },
+              {
+                id: 'k-fuku', char: '復', strokes: 12, on: 'フク', kun: '', coreEn: 'return, restore', coreMm: 'ပြန်လည်လေ့ကျင့်သည်',
+                words: [
+                  { w: '復習(する)', r: 'ふくしゅう', en: 'to review', mm: 'ပြန်လှန်လေ့ကျင့်သည်' },
+                  { w: '往復(する)', r: 'おうふく', en: 'to make a round trip', mm: 'အသွားအပြန်' }
+                ]
+              },
+              {
+                id: 'k-yo2', char: '予', strokes: 4, on: 'ヨ', kun: '', coreEn: 'preemptive, advance', coreMm: 'ကြိုတင်',
+                words: [
+                  { w: '予約(する)', r: 'よやく', en: 'to reserve', mm: 'ကြိုတင်မှာယူသည်' },
+                  { w: '天気予報', r: 'てんきよほう', en: 'weather forecast', mm: 'မိုးလေဝသခန့်မှန်းချက်' },
+                  { w: '予算', r: 'よさん', en: 'budget', mm: 'ဘတ်ဂျက်၊ အသုံးစရိတ်လျာထားချက်' }
+                ]
+              },
+              {
+                id: 'k-shuu', char: '習', strokes: 11, on: 'シュウ', kun: 'なら-う', coreEn: 'learn', coreMm: 'သင်ယူသည်',
+                words: [
+                  { w: '予習(する)', r: 'よしゅう', en: 'to prep for study', mm: 'ကြိုတင်လေ့လာသည်' },
+                  { w: '学習(する)', r: 'がくしゅう', en: 'to learn, study', mm: 'လေ့လာသင်ယူသည်' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u2-l3',
+            number: 3,
+            titleJa: '乗り換えの駅で (2)',
+            reading: 'のりかえのえきで (2)',
+            titleEn: 'At the Changing Station (2)',
+            titleMm: 'ရထားပြောင်းစီးသည့်ဘူတာတွင် (၂)',
+            dialogue: [
+              { speaker: 'マリオ', ja: '特急券と乗車券の料金を足すと、1万円以上になるよ。お金、足りるかな。', en: 'The express ticket and passenger ticket fare added together is over 10,000 yen. Do we have enough money?', mm: 'အထူးအမြန်လက်မှတ်နဲ့ ရထားလက်မှတ်ခ ပေါင်းလိုက်ရင် ယန်း ၁၀,၀၀၀ ကျော်သွားပြီ။ ပိုက်ဆံလုံလောက်ပါ့မလား။' },
+              { speaker: 'リサ', ja: '支払いは、カードでもできるはずだよ。', en: 'We should be able to pay with a credit card.', mm: 'ငွေပေးချေတာ ကတ်နဲ့လည်း ရလောက်ပါတယ်။' }
+            ],
+            kanji: [
+              {
+                id: 'k-soku2', char: '足', strokes: 7, on: 'ソク', kun: 'あし・た-りる・た-す', coreEn: 'leg, foot, sufficient', coreMm: 'ခြေထောက်၊ လုံလောက်သည်',
+                words: [
+                  { w: '手足', r: 'てあし', en: 'arms and legs', mm: 'ခြေလက်များ' },
+                  { w: '足りる', r: 'たりる', en: 'to be sufficient', mm: 'လုံလောက်သည်' },
+                  { w: '足す', r: 'たす', en: 'to add', mm: 'ပေါင်းထည့်သည်' },
+                  { w: '足し算(する)', r: 'たしざん', en: 'to add (math)', mm: 'အပေါင်းတွက်သည်' },
+                  { w: '不足(する)', r: 'ふそく', en: 'to be insufficient', mm: 'မလုံလောက်သည်' },
+                  { w: '1足', r: 'いっそく', en: 'a pair of shoes', mm: 'ဖိနပ် ၁ ရန်' }
+                ]
+              },
+              {
+                id: 'k-shi2', char: '支', strokes: 4, on: 'シ', kun: '', coreEn: 'support, branch', coreMm: 'ထောက်ပံ့သည်၊ ရုံးခွဲ',
+                words: [
+                  { w: '支払い', r: 'しはらい', en: 'payment', mm: 'ငွေပေးချေမှု' },
+                  { w: '支出', r: 'ししゅつ', en: 'expenses', mm: 'အသုံးစရိတ်' },
+                  { w: '支店', r: 'してん', en: 'branch', mm: 'ဆိုင်ခွဲ၊ ရုံးခွဲ' }
+                ]
+              },
+              {
+                id: 'k-harau', char: '払', strokes: 5, on: '', kun: 'はら-う', coreEn: 'pay', coreMm: 'ပေးချေသည်',
+                words: [
+                  { w: '払う', r: 'はらう', en: 'to pay', mm: 'ပေးချေသည်' },
+                  { w: '支払う', r: 'しはらう', en: 'to pay money', mm: 'ငွေပေးချေသည်' }
+                ]
+              },
+              {
+                id: 'k-hiku', char: '引', strokes: 4, on: '', kun: 'ひ-く・-び-き', coreEn: 'pull, subtract', coreMm: 'ဆွဲသည်၊ နုတ်သည်',
+                words: [
+                  { w: '引く', r: 'ひく', en: 'to pull, subtract', mm: 'ဆွဲသည်၊ နုတ်သည်' },
+                  { w: '引き算(する)', r: 'ひきざん', en: 'to subtract', mm: 'အနုတ်တွက်သည်' },
+                  { w: '割引(き)(する)', r: 'わりびき', en: 'to discount', mm: 'လျှော့ဈေးပေးသည်' }
+                ]
+              },
+              {
+                id: 'k-san', char: '算', strokes: 14, on: 'サン', kun: '', coreEn: 'calculate', coreMm: 'တွက်ချက်သည်',
+                words: [
+                  { w: '計算(する)', r: 'けいさん', en: 'to calculate', mm: 'တွက်ချက်သည်' },
+                  { w: '予算', r: 'よさん', en: 'budget', mm: 'ဘတ်ဂျက်' }
+                ]
+              },
+              {
+                id: 'k-hi2', char: '費', strokes: 12, on: 'ヒ', kun: '', coreEn: 'expense, fee', coreMm: 'ကုန်ကျစရိတ်',
+                words: [
+                  { w: '費用', r: 'ひよう', en: 'expense', mm: 'ကုန်ကျစရိတ်' },
+                  { w: '会費', r: 'かいひ', en: 'membership fee', mm: 'အသင်းဝင်ကြေး' },
+                  { w: '学費', r: 'がくひ', en: 'school expenses', mm: 'ကျောင်းလခ' },
+                  { w: '食費', r: 'しょくひ', en: 'meal expenses', mm: 'စားသောက်စရိတ်' },
+                  { w: '交通費', r: 'こうつうひ', en: 'travel expenses', mm: 'လမ်းစရိတ်' }
+                ]
+              },
+              {
+                id: 'k-tsui', char: '追', strokes: 9, on: 'ツイ', kun: 'お-う', coreEn: 'chase, pursue', coreMm: 'လိုက်သည်',
+                words: [
+                  { w: '追う', r: 'おう', en: 'to chase, pursue', mm: 'လိုက်သည်' },
+                  { w: '追いかける', r: 'おいかける', en: 'to chase after', mm: 'နောက်ကလိုက်သည်' },
+                  { w: '追い越す', r: 'おいこす', en: 'to overtake', mm: 'ကျော်တက်သည်' },
+                  { w: '追いつく', r: 'おいつく', en: 'to catch up', mm: 'အမီလိုက်နိုင်သည်' },
+                  { w: '追加(する)', r: 'ついか', en: 'to add, attach', mm: 'ထပ်တိုးသည်' }
+                ]
+              },
+              {
+                id: 'k-etsu', char: '越', strokes: 12, on: '', kun: 'こ-える・こ-す', coreEn: 'overcome, exceed', coreMm: 'ကျော်လွန်သည်၊ ပြောင်းသည်',
+                words: [
+                  { w: '越える', r: 'こえる', en: 'to surpass, cross over', mm: 'ကျော်ဖြတ်သည်' },
+                  { w: '引っ越す', r: 'ひっこす', en: 'to move house', mm: 'အိမ်ပြောင်းသည်' },
+                  { w: '引っ越し', r: 'ひっこし', en: 'moving house', mm: 'အိမ်ပြောင်းခြင်း' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u2-l4',
+            number: 4,
+            titleJa: '電車の中で',
+            reading: 'でんしゃのなかで',
+            titleEn: 'In the Train',
+            titleMm: 'ရထားပေါ်တွင်',
+            dialogue: [
+              { speaker: 'マリオ', ja: 'おかしな。ずっと停車してるね。事故でもあったのかな？', en: 'Strange... we have been stopped here forever. I wonder if there was an accident?', mm: 'ထူးဆန်းလိုက်တာ။ ရထားက တောက်လျှောက်ရပ်နေတယ်။ မတော်တဆမှုများ ဖြစ်လို့လား။' },
+              { speaker: 'リサ', ja: '困ったね。約束の時間に遅れるって、連絡しなきゃ。', en: 'Oh dear. I gotta call and say we will be late.', mm: 'ဒုက္ခပါပဲ။ ချိန်းထားတဲ့အချိန်ထက် နောက်ကျမယ်လို့ ဆက်သွယ်ရတော့မယ်။' }
+            ],
+            kanji: [
+              {
+                id: 'k-tei2', char: '停', strokes: 11, on: 'テイ', kun: 'と-まる・と-める', coreEn: 'stop (vehicle)', coreMm: 'ရပ်တန့်သည်',
+                words: [
+                  { w: '(〜が)停まる', r: 'とまる', en: 'to stop', mm: 'ရပ်သည်' },
+                  { w: '(〜を)停める', r: 'とめる', en: 'to stop, park', mm: 'ရပ်ထားသည်' },
+                  { w: '停車(する)', r: 'ていしゃ', en: 'to stop a vehicle', mm: 'ယာဉ်ရပ်သည်' },
+                  { w: '各駅停車', r: 'かくえきていしゃ', en: 'local train (stops all)', mm: 'ဘူတာတိုင်းရပ်ရထား' },
+                  { w: 'バス停', r: 'バスてい', en: 'bus stop', mm: 'ဘတ်စ်ကားမှတ်တိုင်' },
+                  { w: '停留所', r: 'ていりゅうじょ', en: 'station stop', mm: 'မှတ်တိုင်' }
+                ]
+              },
+              {
+                id: 'k-ko2', char: '故', strokes: 9, on: 'コ', kun: '', coreEn: 'cause, accident', coreMm: 'အကြောင်းရင်း၊ မတော်တဆ',
+                words: [
+                  { w: '事故', r: 'じこ', en: 'accident', mm: 'မတော်တဆမှု' },
+                  { w: '交通事故', r: 'こうつうじこ', en: 'traffic accident', mm: 'ယာဉ်မတော်တဆမှု' }
+                ]
+              },
+              {
+                id: 'k-kon', char: '困', strokes: 7, on: 'コン', kun: 'こま-る', coreEn: 'trouble', coreMm: 'အခက်အခဲရှိသည်',
+                words: [
+                  { w: '困る', r: 'こまる', en: 'to be troubled', mm: 'ဒုက္ခရောက်သည်၊ အခက်တွေ့သည်' },
+                  { w: '困難(な)', r: 'こんなん', en: 'troublesome, difficult', mm: 'ခက်ခဲသော' }
+                ]
+              },
+              {
+                id: 'k-yaku', char: '約', strokes: 9, on: 'ヤク', kun: '', coreEn: 'approximate, binding', coreMm: 'ခန့်မှန်းခြေ၊ ကတိ',
+                words: [
+                  { w: '予約(する)', r: 'よやく', en: 'to reserve', mm: 'ကြိုတင်မှာယူသည်' },
+                  { w: '約1万人', r: 'やくいちまんにん', en: 'about 10,000 people', mm: 'လူ ၁၀,၀၀၀ ခန့်' }
+                ]
+              },
+              {
+                id: 'k-soku3', char: '束', strokes: 7, on: 'ソク', kun: 'たば', coreEn: 'bundle', coreMm: 'အစည်း၊ ကတိ',
+                words: [
+                  { w: '花束', r: 'はなたば', en: 'flower bouquet', mm: 'ပန်းစည်း' },
+                  { w: '約束(する)', r: 'やくそく', en: 'to promise', mm: 'ကတိပေးသည်' }
+                ]
+              },
+              {
+                id: 'k-chi', char: '遅', strokes: 12, on: 'チ', kun: 'おく-れる・おそ-い', coreEn: 'slow, late', coreMm: 'နောက်ကျသည်၊ နှေးသည်',
+                words: [
+                  { w: '遅れる', r: 'おくれる', en: 'to be late, delayed', mm: 'နောက်ကျသည်' },
+                  { w: '遅い', r: 'おそい', en: 'slow, late', mm: 'နှေးသော၊ နောက်ကျသော' },
+                  { w: '遅刻(する)', r: 'ちこく', en: 'to be late (arrival)', mm: 'အချိန်နောက်ကျသည်' }
+                ]
+              },
+              {
+                id: 'k-ren', char: '連', strokes: 10, on: 'レン', kun: 'つ-れる', coreEn: 'take along, connect', coreMm: 'ခေါ်သွားသည်၊ ဆက်သည်',
+                words: [
+                  { w: '連れていく', r: 'つれていく', en: 'to take along', mm: 'ခေါ်သွားသည်' },
+                  { w: '連れてくる', r: 'つれてくる', en: 'to bring along', mm: 'ခေါ်လာသည်' },
+                  { w: '連休', r: 'れんきゅう', en: 'consecutive holidays', mm: 'ဆက်တိုက်ပိတ်ရက်' }
+                ]
+              },
+              {
+                id: 'k-raku', char: '絡', strokes: 13, on: 'ラク', kun: '', coreEn: 'connection', coreMm: 'ဆက်သွယ်မှု',
+                words: [
+                  { w: '連絡(する)', r: 'れんらく', en: 'to contact', mm: 'ဆက်သွယ်သည်' }
+                ]
+              },
+              {
+                id: 'k-zen', char: '全', strokes: 6, on: 'ゼン', kun: '', coreEn: 'all, everything', coreMm: 'အားလုံး',
+                words: [
+                  { w: '安全(な)', r: 'あんぜん', en: 'safe, secure', mm: 'လုံခြုံသော' },
+                  { w: '完全(な)', r: 'かんぜん', en: 'complete', mm: 'ပြီးပြည့်စုံသော' },
+                  { w: '全然〜ない', r: 'ぜんぜん', en: 'not ~ at all', mm: 'လုံးဝ 〜မဟုတ်ပါ' },
+                  { w: '全員', r: 'ぜんいん', en: 'all members', mm: 'လူအားလုံး' },
+                  { w: '全部', r: 'ぜんぶ', en: 'all, everything', mm: 'အားလုံး' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'u2-l5',
+            number: 5,
+            titleJa: '交差点で',
+            reading: 'こうさてんで',
+            titleEn: 'At the Intersection',
+            titleMm: 'လမ်းဆုံတွင်',
+            dialogue: [
+              { speaker: 'マリオ', ja: 'この信号、ずっと赤だね。大きい交差点だからかなあ。', en: 'This light has been red forever. Probably because it is a large intersection.', mm: 'ဒီမီးပွိုင့်က အနီပဲ တောက်လျှောက်ဖြစ်နေတယ်။ လမ်းဆုံကြီးမို့လို့လား။' },
+              { speaker: 'リサ', ja: '横断歩道じゃなくて、歩道橋を渡ろうよ。', en: 'Let us forget the crosswalk and use the pedestrian overpass.', mm: 'လူကူးမျဉ်းကျားက မကူးဘဲ လူကူးခုံးကျော်တံတားကနေ ကူးကြရအောင်။' }
+            ],
+            kanji: [
+              {
+                id: 'k-ko3', char: '交', strokes: 6, on: 'コウ', kun: '', coreEn: 'crossing, interaction', coreMm: 'ဆက်ဆံသည်၊ လမ်းဆုံ',
+                words: [
+                  { w: '交番', r: 'こうばん', en: 'police box', mm: 'ရဲကင်း' },
+                  { w: '交流(する)', r: 'こうりゅう', en: 'to interact, mingle', mm: 'ဆက်ဆံဖလှယ်သည်' },
+                  { w: '交通', r: 'こうつう', en: 'traffic, transportation', mm: 'ယာဉ်အသွားအလာ၊ လမ်းပန်း' },
+                  { w: '交換(する)', r: 'こうかん', en: 'to trade, exchange', mm: 'လဲလှယ်သည်' }
+                ]
+              },
+              {
+                id: 'k-sa2', char: '差', strokes: 10, on: 'サ', kun: '', coreEn: 'difference, gap', coreMm: 'ကွာခြားချက်',
+                words: [
+                  { w: '交差点', r: 'こうさてん', en: 'intersection', mm: 'လမ်းဆုံ' },
+                  { w: '時差', r: 'じさ', en: 'time difference', mm: 'အချိန်ကွာခြားချက်' },
+                  { w: '差し上げる', r: 'さしあげる', en: 'to give (humble)', mm: 'ပေးအပ်သည် (ရိုသေသုံး)' }
+                ]
+              },
+              {
+                id: 'k-ten', char: '点', strokes: 9, on: 'テン', kun: '', coreEn: 'point, dot', coreMm: 'အမှတ်၊ အစက်',
+                words: [
+                  { w: '終点', r: 'しゅうてん', en: 'terminal, final stop', mm: 'ဂိတ်ဆုံး' },
+                  { w: '90点', r: 'きゅうじってん', en: '90 points', mm: 'အမှတ် ၉၀' },
+                  { w: '注意点', r: 'ちゅういてん', en: 'point of caution', mm: 'သတိပြုရန်အချက်' },
+                  { w: '点線', r: 'てんせん', en: 'dotted line', mm: 'အစက်မျဉ်း' },
+                  { w: '欠点', r: 'けってん', en: 'fault, defect', mm: 'ချို့ယွင်းချက်' }
+                ]
+              },
+              {
+                id: 'k-shin', char: '信', strokes: 9, on: 'シン', kun: '', coreEn: 'belief, faith', coreMm: 'ယုံကြည်မှု',
+                words: [
+                  { w: '信号', r: 'しんごう', en: 'traffic light, signal', mm: 'မီးပွိုင့်၊ အချက်ပြ' },
+                  { w: '信じる', r: 'しんじる', en: 'to believe', mm: 'ယုံကြည်သည်' },
+                  { w: '信用(する)', r: 'しんよう', en: 'to trust', mm: 'ယုံကြည်စိတ်ချသည်' },
+                  { w: '自信', r: 'じしん', en: 'self-confidence', mm: 'ကိုယ့်ကိုယ်ကိုယုံကြည်မှု' },
+                  { w: '返信(する)', r: 'へんしん', en: 'to reply', mm: 'ပြန်စာပို့သည်' },
+                  { w: '送信(する)', r: 'そうしん', en: 'to send (data/mail)', mm: 'ပေးပို့သည်' }
+                ]
+              },
+              {
+                id: 'k-o', char: '横', strokes: 15, on: 'オウ', kun: 'よこ', coreEn: 'side, horizontal', coreMm: 'ဘေးတိုက်၊ အလျားလိုက်',
+                words: [
+                  { w: '横', r: 'よこ', en: 'sideways, horizontal', mm: 'ဘေးဘက်' },
+                  { w: '横断(する)', r: 'おうだん', en: 'to cross', mm: 'ဖြတ်ကူးသည်' },
+                  { w: '横断歩道', r: 'おうだんほどう', en: 'crosswalk', mm: 'လူကူးမျဉ်းကျား' }
+                ]
+              },
+              {
+                id: 'k-dan', char: '断', strokes: 11, on: 'ダン', kun: 'ことわ-る', coreEn: 'cut through, refuse', coreMm: 'ငြင်းပယ်သည်၊ ဆုံးဖြတ်သည်',
+                words: [
+                  { w: '断る', r: 'ことわる', en: 'to decline, refuse', mm: 'ငြင်းပယ်သည်' },
+                  { w: '判断(する)', r: 'はんだん', en: 'to judge, determine', mm: 'ဆုံးဖြတ်သုံးသပ်သည်' }
+                ]
+              },
+              {
+                id: 'k-kyo', char: '橋', strokes: 16, on: 'キョウ', kun: 'はし', coreEn: 'bridge', coreMm: 'တံတား',
+                words: [
+                  { w: '橋', r: 'はし', en: 'bridge', mm: 'တံတား' },
+                  { w: '歩道橋', r: 'ほどうきょう', en: 'pedestrian overpass', mm: 'လူကူးခုံးကျော်တံတား' }
+                ]
+              },
+              {
+                id: 'k-do', char: '渡', strokes: 12, on: '', kun: 'わた-る・わた-す', coreEn: 'cross over, transfer', coreMm: 'ဖြတ်ကူးသည်၊ ပေးအပ်သည်',
+                words: [
+                  { w: '道を渡る', r: 'みちをわたる', en: 'to cross a street', mm: 'လမ်းကူးသည်' },
+                  { w: '渡す', r: 'わたす', en: 'to pass, hand over', mm: 'လွှဲပေးသည်၊ ကမ်းပေးသည်' }
+                ]
+              },
+              {
+                id: 'k-ki2', char: '危', strokes: 6, on: 'キ', kun: 'あぶ-ない', coreEn: 'danger', coreMm: 'အန္တရာယ်',
+                words: [
+                  { w: '危ない', r: 'あぶない', en: 'dangerous, watch out!', mm: 'အန္တရာယ်ရှိသည်' },
+                  { w: '危険(な)', r: 'きけん', en: 'dangerous', mm: 'အန္တရာယ်များသော' }
+                ]
+              },
+              {
+                id: 'k-ken3', char: '険', strokes: 11, on: 'ケン', kun: '', coreEn: 'steep, danger', coreMm: 'အန္တရာယ်ကြီးသော',
+                words: [
+                  { w: '保険証', r: 'ほけんしょう', en: 'insurance card', mm: 'အာမခံကတ်' }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Flatten helpers
+    const ALL_KANJI = [];
+    const ALL_KOTOBA = [];
+    UNITS_DATA.forEach(u => {
+      u.lessons.forEach(l => {
+        l.kanji.forEach(k => {
+          ALL_KANJI.push({ ...k, unitId: u.id, unitNumber: u.number, lessonId: l.id, lessonNumber: l.number, lessonTitle: l.titleJa });
+          k.words.forEach((w, idx) => {
+            ALL_KOTOBA.push({
+              id: `${k.id}-w${idx}`,
+              ...w,
+              kanjiChar: k.char,
+              kanjiId: k.id,
+              unitId: u.id,
+              unitNumber: u.number,
+              lessonId: l.id,
+              lessonNumber: l.number
+            });
+          });
+        });
+      });
+    });
+
+    // =========================================================================
+    // STATE MANAGEMENT (with safe localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'n3_kanji_mm_state_v1';
+    const DEFAULT_STATE = {
+      activeTab: 'learn',
+      langMode: 'both', // 'both' | 'mm' | 'en'
+      showFurigana: true,
+      audioEnabled: true,
+      selectedUnitId: 'u1',
+      selectedLessonId: 'u1-l1',
+      selectedKanjiId: 'k-hi',
+      mastered: {},     // { kanjiId: true }
+      bookmarks: {},    // { id: true } (kanji or kotoba id)
+      quizStats: { total: 0, correct: 0, streak: 0, bestStreak: 0 },
+      // Flashcard session state
+      fcType: 'kanji',  // 'kanji' | 'kotoba'
+      fcFilter: 'all',  // 'all' | 'u1' | 'u2' | 'unmastered' | 'bookmarked'
+      fcIndex: 0,
+      fcFlipped: false,
+      fcDeck: [],
+      // Quiz session state
+      quizMode: 'reading', // 'reading' | 'kanji' | 'meaning'
+      quizFilter: 'all',
+      quizCurrent: null,
+      quizAnswered: false,
+      quizSelectedIdx: null,
+      // Dictionary search state
+      searchQuery: '',
+      searchUnit: 'all'
+    };
+
+    let state = { ...DEFAULT_STATE };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        state = {
+          ...state,
+          langMode: saved.langMode || 'both',
+          showFurigana: saved.showFurigana !== undefined ? saved.showFurigana : true,
+          audioEnabled: saved.audioEnabled !== undefined ? saved.audioEnabled : true,
+          mastered: saved.mastered || {},
+          bookmarks: saved.bookmarks || {},
+          quizStats: saved.quizStats || { total: 0, correct: 0, streak: 0, bestStreak: 0 }
+        };
+      }
+    } catch (e) {
+      // ignore storage errors
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          langMode: state.langMode,
+          showFurigana: state.showFurigana,
+          audioEnabled: state.audioEnabled,
+          mastered: state.mastered,
+          bookmarks: state.bookmarks,
+          quizStats: state.quizStats
+        }));
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function openConfirm(title, desc, onConfirm) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      overlay.classList.remove('hidden');
+      const cancelBtn = document.getElementById('modal-cancel');
+      const confirmBtn = document.getElementById('modal-confirm');
+      const close = () => overlay.classList.add('hidden');
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    function speakJapanese(text) {
+      if (!state.audioEnabled) {
+        showToast('Audio is muted. Tap the speaker icon in the header.');
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not supported in this browser.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/\(〜[^)]*\)/g, '').replace(/[〜~]/g, '');
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Could not play audio.');
+      }
+    }
+
+    function renderMeaning(en, mm, sizeClass = 'text-sm') {
+      if (state.langMode === 'en') {
+        return `<div class="${sizeClass} text-slate-700">${escapeHtml(en)}</div>`;
+      }
+      if (state.langMode === 'mm') {
+        return `<div class="${sizeClass} text-slate-800 mm-text">${escapeHtml(mm)}</div>`;
+      }
+      return `
+        <div class="${sizeClass} text-slate-800 font-medium">${escapeHtml(en)}</div>
+        <div class="${sizeClass === 'text-xs' ? 'text-[11px]' : 'text-xs'} text-indigoJp/85 mm-text mt-0.5">${escapeHtml(mm)}</div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getFilteredKanji(filter) {
+      if (filter === 'u1') return ALL_KANJI.filter(k => k.unitId === 'u1');
+      if (filter === 'u2') return ALL_KANJI.filter(k => k.unitId === 'u2');
+      if (filter === 'unmastered') return ALL_KANJI.filter(k => !state.mastered[k.id]);
+      if (filter === 'bookmarked') return ALL_KANJI.filter(k => state.bookmarks[k.id]);
+      return [...ALL_KANJI];
+    }
+
+    function getFilteredKotoba(filter) {
+      if (filter === 'u1') return ALL_KOTOBA.filter(w => w.unitId === 'u1');
+      if (filter === 'u2') return ALL_KOTOBA.filter(w => w.unitId === 'u2');
+      if (filter === 'unmastered') return ALL_KOTOBA.filter(w => !state.mastered[w.kanjiId]);
+      if (filter === 'bookmarked') return ALL_KOTOBA.filter(w => state.bookmarks[w.id]);
+      return [...ALL_KOTOBA];
+    }
+
+    // =========================================================================
+    // RENDER HEADER CONTROLS
+    // =========================================================================
+    function syncHeaderUI() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.langMode;
+        btn.className = `lang-btn px-2.5 py-1.5 rounded-lg transition-colors ${active ? 'bg-indigoJp text-white font-semibold' : 'text-slate-600 hover:bg-white'}`;
+      });
+      const sel = document.getElementById('mobile-lang-select');
+      if (sel) sel.value = state.langMode;
+
+      const fBtn = document.getElementById('toggle-furigana');
+      fBtn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1 transition-colors ${state.showFurigana ? 'border-vermilion bg-vermilion/10 text-vermilion' : 'border-stoneBorder text-slate-500 hover:bg-paper'}`;
+
+      const aBtn = document.getElementById('toggle-audio');
+      aBtn.innerHTML = `<i data-lucide="${state.audioEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      aBtn.className = `p-2 rounded-xl border transition-colors ${state.audioEnabled ? 'border-stoneBorder text-indigoJp hover:bg-paper' : 'border-rose-200 bg-rose-50 text-rose-500'}`;
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const active = tab.dataset.tab === state.activeTab;
+        tab.className = `nav-tab px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors ${active ? 'bg-vermilion/10 text-vermilion font-semibold' : 'text-slate-600 hover:bg-paper'}`;
+      });
+
+      document.querySelectorAll('.view-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `view-${state.activeTab}`);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 1: LEARN (UNIT -> LESSON -> DIALOGUE & KANJI + KOTOBA)
+    // =========================================================================
+    function renderLearn() {
+      const container = document.getElementById('view-learn');
+      const unit = UNITS_DATA.find(u => u.id === state.selectedUnitId) || UNITS_DATA[0];
+      const lesson = unit.lessons.find(l => l.id === state.selectedLessonId) || unit.lessons[0];
+      if (!lesson.kanji.some(k => k.id === state.selectedKanjiId)) {
+        state.selectedKanjiId = lesson.kanji[0].id;
+      }
+      const selectedKanji = lesson.kanji.find(k => k.id === state.selectedKanjiId) || lesson.kanji[0];
+      const lessonMasteredCount = lesson.kanji.filter(k => state.mastered[k.id]).length;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Sidebar: Units & Lessons -->
+          <aside class="lg:col-span-3 space-y-4">
+            ${UNITS_DATA.map(u => {
+              const uTotal = u.lessons.reduce((acc, l) => acc + l.kanji.length, 0);
+              const uDone = u.lessons.reduce((acc, l) => acc + l.kanji.filter(k => state.mastered[k.id]).length, 0);
+              const pct = uTotal ? Math.round((uDone / uTotal) * 100) : 0;
+              return `
+                <div class="bg-white rounded-2xl border border-stoneBorder overflow-hidden shadow-xs">
+                  <div class="px-4 py-3 border-b border-stoneBorder ${u.color}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-bold uppercase tracking-wider">Unit ${u.number}</span>
+                      <span class="text-[11px] font-semibold">${uDone}/${uTotal} (${pct}%)</span>
+                    </div>
+                    <div class="font-jp font-bold text-lg mt-0.5">${escapeHtml(u.titleJa)}</div>
+                    <div class="text-xs opacity-85">${state.langMode === 'mm' ? escapeHtml(u.titleMm) : state.langMode === 'en' ? escapeHtml(u.titleEn) : `${escapeHtml(u.titleEn)} · <span class="mm-text">${escapeHtml(u.titleMm)}</span>`}</div>
+                  </div>
+                  <div class="divide-y divide-stoneBorder">
+                    ${u.lessons.map(l => {
+                      const isActive = l.id === lesson.id;
+                      const done = l.kanji.filter(k => state.mastered[k.id]).length;
+                      return `
+                        <button data-select-unit="${u.id}" data-select-lesson="${l.id}" class="lesson-btn w-full text-left px-4 py-2.5 flex items-center justify-between gap-2 transition-colors ${isActive ? 'bg-vermilion/8 text-vermilion font-semibold border-l-4 border-vermilion' : 'hover:bg-paper text-slate-700'}">
+                          <div class="min-w-0">
+                            <div class="text-xs jp-text truncate">${l.number}. ${escapeHtml(l.titleJa)}</div>
+                            <div class="text-[11px] opacity-75 truncate mm-text">${state.langMode === 'mm' ? escapeHtml(l.titleMm) : escapeHtml(l.titleEn)}</div>
+                          </div>
+                          <span class="text-[11px] px-1.5 py-0.5 rounded-full ${done === l.kanji.length ? 'bg-matcha/15 text-matcha font-bold' : 'bg-slate-100 text-slate-500'} shrink-0">${done}/${l.kanji.length}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </aside>
+
+          <!-- Main Lesson Pane -->
+          <section class="lg:col-span-9 space-y-5">
+            <!-- Lesson Header -->
+            <div class="bg-white rounded-2xl border border-stoneBorder p-5 shadow-xs">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-vermilion uppercase tracking-wider">Unit ${unit.number} · Lesson ${lesson.number}</div>
+                  <h1 class="text-2xl font-bold jp-text text-ink mt-1 flex flex-wrap items-baseline gap-2">
+                    <span>${escapeHtml(lesson.titleJa)}</span>
+                    ${state.showFurigana ? `<span class="text-sm font-normal text-slate-400">(${escapeHtml(lesson.reading)})</span>` : ''}
+                  </h1>
+                  <div class="mt-1">${renderMeaning(lesson.titleEn, lesson.titleMm, 'text-sm')}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-matcha/10 text-matcha text-xs font-semibold">${lessonMasteredCount}/${lesson.kanji.length} Mastered</span>
+                  <button id="btn-practice-lesson-fc" class="px-3 py-1.5 rounded-xl bg-indigoJp text-white text-xs font-medium hover:opacity-90 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5"></i> Flashcards
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dialogue Box -->
+              <div class="mt-5 bg-paper rounded-xl border border-stoneBorder p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Scene Dialogue
+                  </div>
+                  <span class="text-[11px] text-slate-400">Tap speaker to listen</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${lesson.dialogue.map((line, i) => `
+                    <div class="flex items-start gap-2.5 text-sm">
+                      <span class="px-2 py-0.5 rounded-md bg-white border border-stoneBorder text-[11px] font-bold jp-text text-indigoJp shrink-0 mt-0.5">${escapeHtml(line.speaker)}</span>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="jp-text font-medium text-ink">${escapeHtml(line.ja)}</div>
+                          <button data-speak="${escapeHtml(line.ja)}" class="speak-btn text-slate-400 hover:text-vermilion shrink-0 p-0.5" title="Listen">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                        <div class="mt-0.5">${renderMeaning(line.en, line.mm, 'text-xs')}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Kanji Selector Grid -->
+            <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2.5">
+              ${lesson.kanji.map(k => {
+                const isSelected = k.id === selectedKanji.id;
+                const isDone = !!state.mastered[k.id];
+                return `
+                  <button data-select-kanji="${k.id}" class="kanji-tile relative rounded-xl p-2.5 border text-center transition-all ${isSelected ? 'bg-indigoJp text-white border-indigoJp shadow-md' : 'bg-white text-ink border-stoneBorder'}">
+                    ${isDone ? `<span class="absolute top-1 right-1 w-2 h-2 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-matcha'}" title="Mastered"></span>` : ''}
+                    <div class="jp-text text-2xl font-bold leading-none">${escapeHtml(k.char)}</div>
+                    <div class="text-[10px] mt-1.5 truncate ${isSelected ? 'text-white/80' : 'text-slate-500'}">${escapeHtml(k.on || k.kun)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Selected Kanji Detail + Kotoba Table -->
+            <div class="bg-white rounded-2xl border border-stoneBorder p-5 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stoneBorder">
+                <div class="flex items-center gap-4">
+                  <div class="w-20 h-20 rounded-2xl bg-paper border border-stoneBorder flex items-center justify-center jp-text text-5xl font-bold text-indigoJp shrink-0">
+                    ${escapeHtml(selectedKanji.char)}
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium">${selectedKanji.strokes} strokes</span>
+                      ${selectedKanji.on ? `<span class="px-2 py-0.5 rounded bg-vermilion/10 text-vermilion text-xs font-semibold jp-text">音: ${escapeHtml(selectedKanji.on)}</span>` : ''}
+                      ${selectedKanji.kun ? `<span class="px-2 py-0.5 rounded bg-indigoJp/10 text-indigoJp text-xs font-semibold jp-text">訓: ${escapeHtml(selectedKanji.kun)}</span>` : ''}
+                    </div>
+                    <div class="mt-2">${renderMeaning(selectedKanji.coreEn, selectedKanji.coreMm, 'text-base')}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button data-bookmark="${selectedKanji.id}" class="bm-btn px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-colors ${state.bookmarks[selectedKanji.id] ? 'border-amber-300 bg-amber-50 text-gold' : 'border-stoneBorder text-slate-600 hover:bg-paper'}">
+                    <i data-lucide="bookmark" class="w-4 h-4 ${state.bookmarks[selectedKanji.id] ? 'fill-current' : ''}"></i>
+                    <span>${state.bookmarks[selectedKanji.id] ? 'Saved' : 'Save'}</span>
+                  </button>
+                  <button data-master="${selectedKanji.id}" class="master-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors ${state.mastered[selectedKanji.id] ? 'bg-matcha text-white' : 'bg-paper border border-stoneBorder text-ink hover:border-matcha hover:text-matcha'}">
+                    <i data-lucide="${state.mastered[selectedKanji.id] ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                    <span>${state.mastered[selectedKanji.id] ? 'Mastered' : 'Mark Mastered'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kotoba List -->
+              <div class="mt-4">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Kotoba / Vocabulary (${selectedKanji.words.length})</h2>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-stoneBorder">
+                        <th class="py-2 pr-3 font-semibold">Word</th>
+                        ${state.showFurigana ? '<th class="py-2 pr-3 font-semibold">Reading</th>' : ''}
+                        ${state.langMode !== 'mm' ? '<th class="py-2 pr-3 font-semibold">English</th>' : ''}
+                        ${state.langMode !== 'en' ? '<th class="py-2 pr-3 font-semibold mm-text">မြန်မာ (Myanmar)</th>' : ''}
+                        <th class="py-2 text-right font-semibold">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stoneBorder">
+                      ${selectedKanji.words.map((w, idx) => {
+                        const wid = `${selectedKanji.id}-w${idx}`;
+                        const saved = !!state.bookmarks[wid];
+                        return `
+                          <tr class="hover:bg-paper/70 transition-colors">
+                            <td class="py-3 pr-3 jp-text font-bold text-ink text-base whitespace-nowrap">${escapeHtml(w.w)}</td>
+                            ${state.showFurigana ? `<td class="py-3 pr-3 jp-text text-slate-600 text-sm whitespace-nowrap">${escapeHtml(w.r)}</td>` : ''}
+                            ${state.langMode !== 'mm' ? `<td class="py-3 pr-3 text-slate-700 text-sm">${escapeHtml(w.en)}</td>` : ''}
+                            ${state.langMode !== 'en' ? `<td class="py-3 pr-3 text-indigoJp text-sm mm-text">${escapeHtml(w.mm)}</td>` : ''}
+                            <td class="py-3 text-right whitespace-nowrap">
+                              <button data-speak="${escapeHtml(w.w)}" class="speak-btn p-1.5 rounded-lg text-slate-400 hover:text-vermilion hover:bg-vermilion/5" title="Pronounce">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                              </button>
+                              <button data-bookmark="${wid}" class="bm-btn p-1.5 rounded-lg ${saved ? 'text-gold bg-amber-50' : 'text-slate-400 hover:text-gold hover:bg-amber-50'}" title="Bookmark kotoba">
+                                <i data-lucide="bookmark" class="w-4 h-4 ${saved ? 'fill-current' : ''}"></i>
+                              </button>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+
+      // Attach listeners
+      container.querySelectorAll('.lesson-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedUnitId = btn.dataset.selectUnit;
+          state.selectedLessonId = btn.dataset.selectLesson;
+          const u = UNITS_DATA.find(x => x.id === state.selectedUnitId);
+          const l = u.lessons.find(x => x.id === state.selectedLessonId);
+          state.selectedKanjiId = l.kanji[0].id;
+          renderLearn();
+        });
+      });
+
+      container.querySelectorAll('[data-select-kanji]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedKanjiId = btn.dataset.selectKanji;
+          renderLearn();
+        });
+      });
+
+      container.querySelectorAll('.speak-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          speakJapanese(btn.dataset.speak);
+        });
+      });
+
+      container.querySelectorAll('.bm-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = btn.dataset.bookmark;
+          if (state.bookmarks[id]) delete state.bookmarks[id];
+          else state.bookmarks[id] = true;
+          saveState();
+          renderLearn();
+        });
+      });
+
+      container.querySelectorAll('.master-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.master;
+          if (state.mastered[id]) {
+            delete state.mastered[id];
+            showToast('Removed from mastered.');
+          } else {
+            state.mastered[id] = true;
+            showToast('Marked as mastered!');
+          }
+          saveState();
+          renderLearn();
+        });
+      });
+
+      const pfc = document.getElementById('btn-practice-lesson-fc');
+      if (pfc) {
+        pfc.addEventListener('click', () => {
+          state.fcType = 'kanji';
+          state.fcFilter = 'all';
+          state.fcDeck = shuffle(lesson.kanji);
+          state.fcIndex = 0;
+          state.fcFlipped = false;
+          switchTab('flashcards', false);
+        });
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 2: FLASHCARDS
+    // =========================================================================
+    function buildFcDeck(shouldShuffle = false) {
+      let items = state.fcType === 'kanji' ? getFilteredKanji(state.fcFilter) : getFilteredKotoba(state.fcFilter);
+      if (shouldShuffle) items = shuffle(items);
+      state.fcDeck = items;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+    }
+
+    function renderFlashcards() {
+      const container = document.getElementById('view-flashcards');
+      if (!state.fcDeck.length && state.fcFilter === 'all') {
+        buildFcDeck(false);
+      }
+      const deck = state.fcDeck;
+      const item = deck[state.fcIndex];
+
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <!-- Controls -->
+          <div class="bg-white rounded-2xl border border-stoneBorder p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button data-fc-type="kanji" class="fc-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${state.fcType === 'kanji' ? 'bg-indigoJp text-white' : 'bg-paper text-slate-600'}">Kanji (${ALL_KANJI.length})</button>
+              <button data-fc-type="kotoba" class="fc-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${state.fcType === 'kotoba' ? 'bg-indigoJp text-white' : 'bg-paper text-slate-600'}">Kotoba (${ALL_KOTOBA.length})</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="fc-filter-select" class="text-xs border border-stoneBorder rounded-xl px-2.5 py-1.5 bg-paper font-medium">
+                <option value="all" ${state.fcFilter === 'all' ? 'selected' : ''}>All Units</option>
+                <option value="u1" ${state.fcFilter === 'u1' ? 'selected' : ''}>Unit 1 (Airplane)</option>
+                <option value="u2" ${state.fcFilter === 'u2' ? 'selected' : ''}>Unit 2 (Going Out)</option>
+                <option value="unmastered" ${state.fcFilter === 'unmastered' ? 'selected' : ''}>Not Mastered Yet</option>
+                <option value="bookmarked" ${state.fcFilter === 'bookmarked' ? 'selected' : ''}>Bookmarked Only</option>
+              </select>
+              <button id="fc-shuffle" class="px-3 py-1.5 rounded-xl border border-stoneBorder text-xs font-medium hover:bg-paper flex items-center gap-1">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Shuffle
+              </button>
+            </div>
+          </div>
+
+          ${!item ? `
+            <div class="bg-white rounded-2xl border border-stoneBorder p-12 text-center">
+              <div class="text-3xl mb-2">📭</div>
+              <div class="font-semibold text-ink">No cards match this filter</div>
+              <p class="text-xs text-slate-500 mt-1">Try switching to "All Units" or bookmark some words first.</p>
+            </div>
+          ` : `
+            <!-- Card Counter -->
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+              <span>Card <strong>${state.fcIndex + 1}</strong> of <strong>${deck.length}</strong></span>
+              <span>Tip: Tap card or press <kbd class="px-1.5 py-0.5 rounded bg-white border border-stoneBorder font-mono">Space</kbd> to flip</span>
+            </div>
+
+            <!-- 3D Flip Card -->
+            <div class="perspective">
+              <div id="fc-card" class="flip-inner cursor-pointer ${state.fcFlipped ? 'is-flipped' : ''}" style="min-height: 300px;">
+                <!-- Front -->
+                <div class="flip-face bg-white rounded-3xl border-2 border-stoneBorder shadow-sm p-8 flex flex-col items-center justify-center text-center min-h-[300px] hover:border-vermilion/50 transition-colors">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                    Unit ${item.unitNumber} · Lesson ${item.lessonNumber}
+                  </div>
+                  <div class="jp-text font-bold text-indigoJp ${state.fcType === 'kanji' ? 'text-7xl' : 'text-4xl sm:text-5xl'}">
+                    ${escapeHtml(state.fcType === 'kanji' ? item.char : item.w)}
+                  </div>
+                  ${state.fcType === 'kotoba' && state.showFurigana ? `<div class="jp-text text-lg text-vermilion mt-3">${escapeHtml(item.r)}</div>` : ''}
+                  <button id="fc-speak-front" class="mt-5 px-3 py-1.5 rounded-full bg-paper border border-stoneBorder text-xs font-medium text-slate-600 hover:text-vermilion flex items-center gap-1.5">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Listen
+                  </button>
+                </div>
+
+                <!-- Back -->
+                <div class="flip-face flip-back bg-indigoJp text-white rounded-3xl shadow-md p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
+                  ${state.fcType === 'kanji' ? `
+                    <div class="flex flex-wrap justify-center gap-2 mb-3">
+                      ${item.on ? `<span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs jp-text">音: ${escapeHtml(item.on)}</span>` : ''}
+                      ${item.kun ? `<span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs jp-text">訓: ${escapeHtml(item.kun)}</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs">${item.strokes} strokes</span>
+                    </div>
+                    ${state.langMode !== 'mm' ? `<div class="text-2xl font-bold">${escapeHtml(item.coreEn)}</div>` : ''}
+                    ${state.langMode !== 'en' ? `<div class="text-xl font-medium text-amber-200 mm-text mt-1">${escapeHtml(item.coreMm)}</div>` : ''}
+                    <div class="mt-4 pt-4 border-t border-white/15 w-full max-w-md space-y-1 text-left">
+                      ${item.words.slice(0, 3).map(w => `
+                        <div class="flex items-center justify-between text-xs gap-2">
+                          <span class="jp-text font-semibold">${escapeHtml(w.w)} <span class="opacity-70 font-normal">(${escapeHtml(w.r)})</span></span>
+                          <span class="opacity-85 mm-text truncate">${state.langMode === 'en' ? escapeHtml(w.en) : escapeHtml(w.mm)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <div class="jp-text text-xl text-amber-200 font-semibold">${escapeHtml(item.r)}</div>
+                    <div class="jp-text text-3xl font-bold mt-1">${escapeHtml(item.w)}</div>
+                    <div class="mt-4 space-y-1">
+                      ${state.langMode !== 'mm' ? `<div class="text-xl font-semibold">${escapeHtml(item.en)}</div>` : ''}
+                      ${state.langMode !== 'en' ? `<div class="text-lg text-emerald-200 mm-text">${escapeHtml(item.mm)}</div>` : ''}
+                    </div>
+                  `}
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center justify-between gap-2">
+              <button id="fc-prev" class="px-4 py-2.5 rounded-xl bg-white border border-stoneBorder text-sm font-medium hover:bg-paper flex items-center gap-1.5">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+              </button>
+              <div class="flex items-center gap-2">
+                <button id="fc-bm" class="px-3 py-2.5 rounded-xl border text-sm font-medium flex items-center gap-1.5 ${state.bookmarks[item.id] ? 'bg-amber-50 border-amber-300 text-gold' : 'bg-white border-stoneBorder text-slate-600'}">
+                  <i data-lucide="bookmark" class="w-4 h-4 ${state.bookmarks[item.id] ? 'fill-current' : ''}"></i>
+                </button>
+                <button id="fc-master" class="px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 ${state.mastered[state.fcType === 'kanji' ? item.id : item.kanjiId] ? 'bg-matcha text-white' : 'bg-white border border-stoneBorder text-ink hover:border-matcha'}">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                  <span>${state.mastered[state.fcType === 'kanji' ? item.id : item.kanjiId] ? 'Mastered' : 'Know It'}</span>
+                </button>
+              </div>
+              <button id="fc-next" class="px-4 py-2.5 rounded-xl bg-white border border-stoneBorder text-sm font-medium hover:bg-paper flex items-center gap-1.5">
+                Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+
+      // Events
+      container.querySelectorAll('.fc-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fcType = btn.dataset.fcType;
+          buildFcDeck(false);
+          renderFlashcards();
+        });
+      });
+
+      const fSel = document.getElementById('fc-filter-select');
+      if (fSel) {
+        fSel.addEventListener('change', () => {
+          state.fcFilter = fSel.value;
+          buildFcDeck(false);
+          renderFlashcards();
+        });
+      }
+
+      document.getElementById('fc-shuffle')?.addEventListener('click', () => {
+        buildFcDeck(true);
+        renderFlashcards();
+        showToast('Deck shuffled!');
+      });
+
+      document.getElementById('fc-card')?.addEventListener('click', () => {
+        state.fcFlipped = !state.fcFlipped;
+        document.getElementById('fc-card').classList.toggle('is-flipped', state.fcFlipped);
+      });
+
+      document.getElementById('fc-speak-front')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const text = state.fcType === 'kanji' ? (item.words[0]?.w || item.char) : item.w;
+        speakJapanese(text);
+      });
+
+      document.getElementById('fc-prev')?.addEventListener('click', () => {
+        state.fcIndex = (state.fcIndex - 1 + deck.length) % deck.length;
+        state.fcFlipped = false;
+        renderFlashcards();
+      });
+
+      document.getElementById('fc-next')?.addEventListener('click', () => {
+        state.fcIndex = (state.fcIndex + 1) % deck.length;
+        state.fcFlipped = false;
+        renderFlashcards();
+      });
+
+      document.getElementById('fc-bm')?.addEventListener('click', () => {
+        if (state.bookmarks[item.id]) delete state.bookmarks[item.id];
+        else state.bookmarks[item.id] = true;
+        saveState();
+        renderFlashcards();
+      });
+
+      document.getElementById('fc-master')?.addEventListener('click', () => {
+        const targetId = state.fcType === 'kanji' ? item.id : item.kanjiId;
+        if (state.mastered[targetId]) delete state.mastered[targetId];
+        else state.mastered[targetId] = true;
+        saveState();
+        renderFlashcards();
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 3: DRILL QUIZ (MODELED AFTER SPEED MASTER DRILL A & B + MEANING)
+    // =========================================================================
+    function generateQuizQuestion() {
+      const pool = getFilteredKotoba(state.quizFilter);
+      if (pool.length < 4) return null;
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const others = shuffle(ALL_KOTOBA.filter(w => w.id !== target.id && w.r !== target.r)).slice(0, 3);
+      const options = shuffle([target, ...others]);
+      return {
+        mode: state.quizMode,
+        target,
+        options,
+        answerIdx: options.findIndex(o => o.id === target.id)
+      };
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('view-quiz');
+      if (!state.quizCurrent) state.quizCurrent = generateQuizQuestion();
+      const q = state.quizCurrent;
+      const acc = state.quizStats.total ? Math.round((state.quizStats.correct / state.quizStats.total) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <!-- Stats Bar -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl border border-stoneBorder p-3.5 text-center">
+              <div class="text-xs text-slate-500">Accuracy</div>
+              <div class="text-xl font-bold text-indigoJp mt-0.5">${acc}%</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-stoneBorder p-3.5 text-center">
+              <div class="text-xs text-slate-500">Answered</div>
+              <div class="text-xl font-bold text-ink mt-0.5">${state.quizStats.correct} / ${state.quizStats.total}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-stoneBorder p-3.5 text-center">
+              <div class="text-xs text-slate-500">Streak</div>
+              <div class="text-xl font-bold text-vermilion mt-0.5">🔥 ${state.quizStats.streak}</div>
+            </div>
+          </div>
+
+          <!-- Drill Selector -->
+          <div class="bg-white rounded-2xl border border-stoneBorder p-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-qmode="reading" class="qmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${state.quizMode === 'reading' ? 'bg-vermilion text-white' : 'bg-paper text-slate-600'}">Drill A: Reading</button>
+              <button data-qmode="kanji" class="qmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${state.quizMode === 'kanji' ? 'bg-vermilion text-white' : 'bg-paper text-slate-600'}">Drill B: Kanji</button>
+              <button data-qmode="meaning" class="qmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${state.quizMode === 'meaning' ? 'bg-vermilion text-white' : 'bg-paper text-slate-600'}">Drill C: Meaning</button>
+            </div>
+            <select id="quiz-filter" class="text-xs border border-stoneBorder rounded-xl px-2.5 py-1.5 bg-paper font-medium">
+              <option value="all" ${state.quizFilter === 'all' ? 'selected' : ''}>All Units</option>
+              <option value="u1" ${state.quizFilter === 'u1' ? 'selected' : ''}>Unit 1</option>
+              <option value="u2" ${state.quizFilter === 'u2' ? 'selected' : ''}>Unit 2</option>
+            </select>
+          </div>
+
+          ${!q ? `<div class="bg-white rounded-2xl p-10 text-center border border-stoneBorder">Not enough words for quiz.</div>` : `
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl border border-stoneBorder p-6 sm:p-8 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-vermilion">
+                  ${q.mode === 'reading' ? '正しい読みをえらんでください' : q.mode === 'kanji' ? '正しい漢字をえらんでください' : 'Choose the right meaning (EN / မြန်မာ)'}
+                </span>
+                <span class="text-xs text-slate-400">Unit ${q.target.unitNumber}-${q.target.lessonNumber}</span>
+              </div>
+
+              <div class="my-6 text-center">
+                <div class="jp-text text-4xl sm:text-5xl font-bold text-indigoJp">
+                  ${escapeHtml(q.mode === 'kanji' ? q.target.r : q.target.w)}
+                </div>
+                ${q.mode !== 'meaning' ? `<div class="mt-2">${renderMeaning(q.target.en, q.target.mm, 'text-sm')}</div>` : ''}
+                ${q.mode === 'meaning' && state.showFurigana ? `<div class="jp-text text-base text-slate-400 mt-2">${escapeHtml(q.target.r)}</div>` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${q.options.map((opt, idx) => {
+                  let cls = 'bg-paper border-stoneBorder text-ink hover:border-indigoJp';
+                  if (state.quizAnswered) {
+                    if (idx === q.answerIdx) cls = 'bg-matcha/15 border-matcha text-matcha font-bold';
+                    else if (idx === state.quizSelectedIdx) cls = 'bg-rose-50 border-rose-400 text-rose-700';
+                    else cls = 'bg-paper border-stoneBorder text-slate-400 opacity-70';
+                  }
+                  const label = q.mode === 'reading' ? opt.r : q.mode === 'kanji' ? opt.w : (state.langMode === 'mm' ? opt.mm : state.langMode === 'en' ? opt.en : `${opt.en} — ${opt.mm}`);
+                  return `
+                    <button data-qopt="${idx}" ${state.quizAnswered ? 'disabled' : ''} class="qopt-btn p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3 ${cls}">
+                      <span class="w-7 h-7 rounded-full bg-white border border-stoneBorder text-xs font-bold flex items-center justify-center shrink-0">${['a', 'b', 'c', 'd'][idx]}</span>
+                      <span class="${q.mode === 'meaning' ? 'text-sm mm-text' : 'jp-text text-lg font-medium'}">${escapeHtml(label)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${state.quizAnswered ? `
+                <div class="mt-6 pt-5 border-t border-stoneBorder flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="font-bold ${state.quizSelectedIdx === q.answerIdx ? 'text-matcha' : 'text-rose-600'}">
+                      ${state.quizSelectedIdx === q.answerIdx ? '✓ 正解! Correct!' : `✗ Answer: ${escapeHtml(q.target.w)} (${escapeHtml(q.target.r)})`}
+                    </span>
+                    <button id="q-speak" class="p-1.5 rounded-lg bg-paper border border-stoneBorder text-slate-600 hover:text-vermilion">
+                      <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <button id="q-next" class="px-5 py-2.5 rounded-xl bg-indigoJp text-white text-sm font-semibold hover:opacity-90 flex items-center gap-1.5">
+                    Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+
+      container.querySelectorAll('.qmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quizMode = btn.dataset.qmode;
+          state.quizAnswered = false;
+          state.quizSelectedIdx = null;
+          state.quizCurrent = generateQuizQuestion();
+          renderQuiz();
+        });
+      });
+
+      document.getElementById('quiz-filter')?.addEventListener('change', e => {
+        state.quizFilter = e.target.value;
+        state.quizAnswered = false;
+        state.quizSelectedIdx = null;
+        state.quizCurrent = generateQuizQuestion();
+        renderQuiz();
+      });
+
+      container.querySelectorAll('.qopt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.quizAnswered) return;
+          const idx = Number(btn.dataset.qopt);
+          state.quizSelectedIdx = idx;
+          state.quizAnswered = true;
+          state.quizStats.total += 1;
+          if (idx === q.answerIdx) {
+            state.quizStats.correct += 1;
+            state.quizStats.streak += 1;
+            if (state.quizStats.streak > state.quizStats.bestStreak) state.quizStats.bestStreak = state.quizStats.streak;
+          } else {
+            state.quizStats.streak = 0;
+          }
+          saveState();
+          renderQuiz();
+        });
+      });
+
+      document.getElementById('q-speak')?.addEventListener('click', () => speakJapanese(q.target.w));
+      document.getElementById('q-next')?.addEventListener('click', () => {
+        state.quizAnswered = false;
+        state.quizSelectedIdx = null;
+        state.quizCurrent = generateQuizQuestion();
+        renderQuiz();
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 4: KOTOBA SEARCH (DICTIONARY)
+    // =========================================================================
+    function renderDictionary() {
+      const container = document.getElementById('view-dictionary');
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const matches = ALL_KOTOBA.filter(w => {
+        if (state.searchUnit !== 'all' && w.unitId !== state.searchUnit) return false;
+        if (!q) return true;
+        return (
+          w.w.toLowerCase().includes(q) ||
+          w.r.toLowerCase().includes(q) ||
+          w.en.toLowerCase().includes(q) ||
+          w.mm.toLowerCase().includes(q) ||
+          w.kanjiChar.includes(q)
+        );
+      });
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-stoneBorder p-4 flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="dict-search" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search kanji, hiragana, English, or မြန်မာ (e.g. airport, လေဆိပ်, 空港)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stoneBorder bg-paper text-sm focus:outline-none focus:border-vermilion mm-text" />
+            </div>
+            <select id="dict-unit" class="text-sm border border-stoneBorder rounded-xl px-3 py-2.5 bg-paper font-medium">
+              <option value="all" ${state.searchUnit === 'all' ? 'selected' : ''}>All Units (${ALL_KOTOBA.length})</option>
+              <option value="u1" ${state.searchUnit === 'u1' ? 'selected' : ''}>Unit 1 (Airplane)</option>
+              <option value="u2" ${state.searchUnit === 'u2' ? 'selected' : ''}>Unit 2 (Going Out)</option>
+            </select>
+          </div>
+
+          <div class="text-xs text-slate-500 px-1">Showing <strong>${matches.length}</strong> kotoba entries</div>
+
+          <div class="bg-white rounded-2xl border border-stoneBorder overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 bg-paper border-b border-stoneBorder">
+                    <th class="py-2.5 px-4">Kanji</th>
+                    <th class="py-2.5 px-3">Kotoba</th>
+                    <th class="py-2.5 px-3">Reading</th>
+                    <th class="py-2.5 px-3">English</th>
+                    <th class="py-2.5 px-3 mm-text">မြန်မာ (Myanmar)</th>
+                    <th class="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stoneBorder">
+                  ${matches.length === 0 ? `
+                    <tr><td colspan="6" class="py-10 text-center text-sm text-slate-400">No matching kotoba found.</td></tr>
+                  ` : matches.map(w => `
+                    <tr class="hover:bg-paper/60 transition-colors">
+                      <td class="py-2.5 px-4">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-paper border border-stoneBorder jp-text font-bold text-indigoJp">${escapeHtml(w.kanjiChar)}</span>
+                      </td>
+                      <td class="py-2.5 px-3 jp-text font-bold text-ink whitespace-nowrap">${escapeHtml(w.w)}</td>
+                      <td class="py-2.5 px-3 jp-text text-sm text-slate-600 whitespace-nowrap">${escapeHtml(w.r)}</td>
+                      <td class="py-2.5 px-3 text-sm text-slate-700">${escapeHtml(w.en)}</td>
+                      <td class="py-2.5 px-3 text-sm text-indigoJp mm-text">${escapeHtml(w.mm)}</td>
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <button data-speak="${escapeHtml(w.w)}" class="dict-speak p-1.5 rounded-lg text-slate-400 hover:text-vermilion" title="Pronounce">
+                          <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                        <button data-bookmark="${w.id}" class="dict-bm p-1.5 rounded-lg ${state.bookmarks[w.id] ? 'text-gold' : 'text-slate-400 hover:text-gold'}" title="Bookmark">
+                          <i data-lucide="bookmark" class="w-4 h-4 ${state.bookmarks[w.id] ? 'fill-current' : ''}"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const input = document.getElementById('dict-search');
+      input?.addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        renderDictionary();
+        const nextInput = document.getElementById('dict-search');
+        nextInput?.focus();
+        nextInput?.setSelectionRange(pos, pos);
+      });
+
+      document.getElementById('dict-unit')?.addEventListener('change', e => {
+        state.searchUnit = e.target.value;
+        renderDictionary();
+      });
+
+      container.querySelectorAll('.dict-speak').forEach(b => b.addEventListener('click', () => speakJapanese(b.dataset.speak)));
+      container.querySelectorAll('.dict-bm').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.bookmark;
+        if (state.bookmarks[id]) delete state.bookmarks[id];
+        else state.bookmarks[id] = true;
+        saveState();
+        renderDictionary();
+      }));
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 5: PROGRESS & BACKUP
+    // =========================================================================
+    function renderProgress() {
+      const container = document.getElementById('view-progress');
+      const totalKanji = ALL_KANJI.length;
+      const masteredCount = ALL_KANJI.filter(k => state.mastered[k.id]).length;
+      const totalPct = totalKanji ? Math.round((masteredCount / totalKanji) * 100) : 0;
+      const bmCount = Object.keys(state.bookmarks).length;
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <!-- Overall Summary -->
+          <div class="bg-white rounded-3xl border border-stoneBorder p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold text-ink">Your Learning Progress</h2>
+                <p class="text-xs text-slate-500 mm-text mt-0.5">သင်၏ N3 ခန်းဂျိ လေ့လာမှု တိုးတက်မှု</p>
+              </div>
+              <div class="text-3xl font-bold text-matcha">${totalPct}%</div>
+            </div>
+            <div class="w-full h-3 bg-paper rounded-full overflow-hidden mt-4 border border-stoneBorder">
+              <div class="h-full bg-matcha transition-all duration-500" style="width:${totalPct}%"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+              <div class="bg-paper rounded-xl p-3 text-center">
+                <div class="text-xs text-slate-500">Kanji Mastered</div>
+                <div class="text-lg font-bold text-ink">${masteredCount}/${totalKanji}</div>
+              </div>
+              <div class="bg-paper rounded-xl p-3 text-center">
+                <div class="text-xs text-slate-500">Bookmarked</div>
+                <div class="text-lg font-bold text-gold">${bmCount}</div>
+              </div>
+              <div class="bg-paper rounded-xl p-3 text-center">
+                <div class="text-xs text-slate-500">Quiz Correct</div>
+                <div class="text-lg font-bold text-indigoJp">${state.quizStats.correct}/${state.quizStats.total}</div>
+              </div>
+              <div class="bg-paper rounded-xl p-3 text-center">
+                <div class="text-xs text-slate-500">Best Streak</div>
+                <div class="text-lg font-bold text-vermilion">${state.quizStats.bestStreak}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Unit Breakdown -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${UNITS_DATA.map(u => {
+              const uTotal = u.lessons.reduce((a, l) => a + l.kanji.length, 0);
+              const uDone = u.lessons.reduce((a, l) => a + l.kanji.filter(k => state.mastered[k.id]).length, 0);
+              const uPct = uTotal ? Math.round((uDone / uTotal) * 100) : 0;
+              return `
+                <div class="bg-white rounded-2xl border border-stoneBorder p-5 shadow-xs space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-bold uppercase text-slate-400">Unit ${u.number}</div>
+                      <div class="jp-text font-bold text-lg text-ink">${escapeHtml(u.titleJa)}</div>
+                      <div class="text-xs text-slate-500 mm-text">${escapeHtml(u.titleEn)} · ${escapeHtml(u.titleMm)}</div>
+                    </div>
+                    <div class="text-xl font-bold text-indigoJp">${uPct}%</div>
+                  </div>
+                  <div class="space-y-2">
+                    ${u.lessons.map(l => {
+                      const d = l.kanji.filter(k => state.mastered[k.id]).length;
+                      const p = Math.round((d / l.kanji.length) * 100);
+                      return `
+                        <div>
+                          <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
+                            <span class="jp-text">${l.number}. ${escapeHtml(l.titleJa)}</span>
+                            <span>${d}/${l.kanji.length}</span>
+                          </div>
+                          <div class="w-full h-1.5 bg-paper rounded-full overflow-hidden">
+                            <div class="h-full bg-indigoJp rounded-full" style="width:${p}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Manage Data -->
+          <div class="bg-white rounded-2xl border border-stoneBorder p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold text-sm text-ink">Reset Saved Progress</div>
+              <div class="text-xs text-slate-500">Clears mastered kanji, bookmarks, and quiz stats stored in this browser.</div>
+            </div>
+            <button id="btn-reset-progress" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Reset Progress</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-reset-progress')?.addEventListener('click', () => {
+        openConfirm('Reset all progress?', 'This will clear all mastered kanji, bookmarks, and quiz statistics. This action cannot be undone.', () => {
+          state.mastered = {};
+          state.bookmarks = {};
+          state.quizStats = { total: 0, correct: 0, streak: 0, bestStreak: 0 };
+          saveState();
+          renderProgress();
+          showToast('Progress cleared.');
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TAB ROUTING & GLOBAL EVENTS
+    // =========================================================================
+    function switchTab(tab, refreshDeck = true) {
+      state.activeTab = tab;
+      syncHeaderUI();
+      if (tab === 'learn') renderLearn();
+      if (tab === 'flashcards') {
+        if (refreshDeck && !state.fcDeck.length) buildFcDeck(false);
+        renderFlashcards();
+      }
+      if (tab === 'quiz') renderQuiz();
+      if (tab === 'dictionary') renderDictionary();
+      if (tab === 'progress') renderProgress();
+    }
+
+    function rerenderActive() {
+      if (state.activeTab === 'learn') renderLearn();
+      else if (state.activeTab === 'flashcards') renderFlashcards();
+      else if (state.activeTab === 'quiz') renderQuiz();
+      else if (state.activeTab === 'dictionary') renderDictionary();
+      else if (state.activeTab === 'progress') renderProgress();
+    }
+
+    function init() {
+      // Tab buttons
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Language buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.langMode = btn.dataset.lang;
+          saveState();
+          syncHeaderUI();
+          rerenderActive();
+        });
+      });
+
+      document.getElementById('mobile-lang-select')?.addEventListener('change', e => {
+        state.langMode = e.target.value;
+        saveState();
+        syncHeaderUI();
+        rerenderActive();
+      });
+
+      // Furigana toggle
+      document.getElementById('toggle-furigana')?.addEventListener('click', () => {
+        state.showFurigana = !state.showFurigana;
+        saveState();
+        syncHeaderUI();
+        rerenderActive();
+      });
+
+      // Audio toggle
+      document.getElementById('toggle-audio')?.addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled;
+        saveState();
+        syncHeaderUI();
+        showToast(state.audioEnabled ? 'Audio enabled' : 'Audio muted');
+      });
+
+      // Keyboard shortcuts for Flashcards
+      document.addEventListener('keydown', e => {
+        if (state.activeTab !== 'flashcards') return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          const card = document.getElementById('fc-card');
+          if (card) {
+            state.fcFlipped = !state.fcFlipped;
+            card.classList.toggle('is-flipped', state.fcFlipped);
+          }
+        } else if (e.code === 'ArrowRight') {
+          document.getElementById('fc-next')?.click();
+        } else if (e.code === 'ArrowLeft') {
+          document.getElementById('fc-prev')?.click();
+        }
+      });
+
+      syncHeaderUI();
+      renderLearn();
+    }
+
+    init();
+  </script>
+</body>
+</html>
